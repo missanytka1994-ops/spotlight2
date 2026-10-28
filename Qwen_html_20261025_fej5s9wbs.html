@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Лесная поляна слов</title>
+<style>
+body { font-family: 'Comic Sans MS', sans-serif; background: #e0f7fa; margin: 0; padding: 20px; }
+h1 { text-align: center; color: #00695c; }
+.filters { text-align: center; margin-bottom: 20px; }
+.filter-btn { background: #4db6ac; color: white; border: none; padding: 10px 20px; margin: 5px; border-radius: 20px; cursor: pointer; font-size: 16px; }
+.filter-btn.active { background: #00695c; }
+.grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; }
+.card { background: white; border: 3px solid #4db6ac; border-radius: 15px; padding: 20px; width: 200px; text-align: center; box-shadow: 0 4px 8px rgba(0,0,0,0.1); transition: transform 0.2s; }
+.card:hover { transform: scale(1.05); }
+.emoji { font-size: 40px; }
+.word { font-size: 24px; font-weight: bold; color: #00695c; margin: 10px 0; }
+.ipa { font-size: 16px; color: #757575; font-style: italic; }
+.trans { font-size: 18px; color: #424242; margin: 10px 0; }
+.speak-btn { background: #ffca28; border: none; border-radius: 50%; width: 40px; height: 40px; font-size: 20px; cursor: pointer; }
+</style>
+</head>
+<body>
+<h1>🌲 Лесная поляна слов 🌲</h1>
+<div class="filters">
+<button class="filter-btn active" onclick="filterCards('all')">Все</button>
+<button class="filter-btn" onclick="filterCards('appearance')">Внешность</button>
+<button class="filter-btn" onclick="filterCards('forest')">Лес и путь</button>
+<button class="filter-btn" onclick="filterCards('emotions')">Эмоции</button>
+</div>
+<div class="grid" id="cardGrid"></div>
+<script>
+var words = [
+{word: "golden", ipa: "/ˈɡəʊldən/", trans: "золотой", emoji: "✨", cat: "appearance"},
+{word: "curls", ipa: "/kɜːlz/", trans: "кудри", emoji: "👧", cat: "appearance"},
+{word: "wood", ipa: "/wʊd/", trans: "лес", emoji: "🌲", cat: "forest"},
+{word: "on my way to", ipa: "/ɒn maɪ we tuː/", trans: "по пути в", emoji: "🚶", cat: "forest"},
+{word: "worry", ipa: "/ˈwʌri/", trans: "волноваться", emoji: "😟", cat: "emotions"},
+{word: "in a hurry", ipa: "/ɪn ə ˈhri/", trans: "торопиться", emoji: "🏃", cat: "emotions"}
+];
+var currentFilter = 'all';
+var currentUtterance = null;
+function renderCards() {
+var grid = document.getElementById('cardGrid');
+grid.innerHTML = '';
+for (var i = 0; i < words.length; i++) {
+if (currentFilter === 'all' || words[i].cat === currentFilter) {
+var card = document.createElement('div');
+card.className = 'card';
+card.innerHTML = '<div class="emoji">' + words[i].emoji + '</div>' +
+'<div class="word">' + words[i].word + '</div>' +
+'<div class="ipa">' + words[i].ipa + '</div>' +
+'<div class="trans">' + words[i].trans + '</div>' +
+'<button class="speak-btn" onclick="speak(\'' + words[i].word + '\', this)">🔊</button>';
+grid.appendChild(card);
+}
+}
+}
+function filterCards(cat) {
+currentFilter = cat;
+var btns = document.getElementsByClassName('filter-btn');
+for (var i = 0; i < btns.length; i++) {
+btns[i].className = 'filter-btn';
+}
+event.target.className = 'filter-btn active';
+renderCards();
+}
+function speak(text, btn) {
+if (currentUtterance) {
+window.speechSynthesis.cancel();
+}
+var utterance = new SpeechSynthesisUtterance(text);
+utterance.lang = 'en-GB';
+utterance.rate = 0.85;
+currentUtterance = utterance;
+window.speechSynthesis.speak(utterance);
+}
+renderCards();
+</script>
+</body>
+</html>

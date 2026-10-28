@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Letters r–z — словарик</title>
+<meta name="description" content="Словарик урока My Letters r–z: rabbit, snake, tree, umbrella, vest, window, box, yo-yo, zebra и звуки /r/, /s/, /t/, /ʌ/, /v/, /w/, /ks/, /j/, /z/.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Verdana,sans-serif;background:#f3f1fb;color:#2a2440;padding:18px}
+header{text-align:center;margin-bottom:14px}
+h1{font-size:26px;color:#4b3f8c}
+.sub{font-size:14px;color:#6f679a;margin-top:4px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:16px 0}
+.filters button{border:2px solid #7b6fd0;background:#fff;color:#4b3f8c;border-radius:20px;padding:7px 14px;font-size:14px;cursor:pointer;font-weight:600}
+.filters button.on{background:#7b6fd0;color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;max-width:1000px;margin:0 auto}
+.card{background:#fdfcff;border:3px solid #d4cff0;border-radius:14px;padding:12px;position:relative;transition:.2s;box-shadow:0 3px 0 #e6e2f7}
+.card.speaking{border-color:#e08b3f;background:#fdf6ec;transform:translateY(-2px)}
+.emoji{font-size:34px;line-height:1}
+.en{font-size:19px;font-weight:700;color:#4b3f8c;margin-top:4px}
+.ipa{font-size:13px;color:#8d86b3;margin-top:2px}
+.ru{font-size:14px;color:#3a3455;margin-top:3px}
+.say{position:absolute;top:8px;right:8px;width:32px;height:32px;border-radius:50%;border:none;background:#7b6fd0;color:#fff;font-size:15px;cursor:pointer}
+.say:hover{background:#6155b0}
+footer{text-align:center;font-size:13px;color:#7d76a3;margin-top:22px}
+@media(max-width:480px){h1{font-size:21px}.grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px}.en{font-size:17px}.emoji{font-size:28px}}
+</style>
+</head>
+<body>
+<header>
+<h1>🦓 My Letters r–z</h1>
+<p class="sub">Последние буквы алфавита: слушаем и повторяем</p>
+</header>
+<div class="filters">
+<button class="on" data-cat="all">Все</button>
+<button data-cat="letter">Буквы</button>
+<button data-cat="word">Слова</button>
+<button data-cat="sound">Звуки</button>
+</div>
+<div class="grid" id="grid"></div>
+<footer>Spotlight 2 • Starter • My Letters r–z</footer>
+<script>
+var words=[
+{emoji:"🔤",en:"r",ipa:"/ɑː/",ru:"буква r, звук /r/",cat:"letter"},
+{emoji:"🐰",en:"rabbit",ipa:"/ˈræbɪt/",ru:"кролик",cat:"word"},
+{emoji:"🔤",en:"s",ipa:"/es/",ru:"буква s, звук /s/",cat:"letter"},
+{emoji:"🐍",en:"snake",ipa:"/sneɪk/",ru:"змея",cat:"word"},
+{emoji:"🔤",en:"t",ipa:"/tiː/",ru:"буква t, звук /t/",cat:"letter"},
+{emoji:"🌳",en:"tree",ipa:"/triː/",ru:"дерево",cat:"word"},
+{emoji:"🔤",en:"u",ipa:"/juː/",ru:"буква u, звук /ʌ/",cat:"letter"},
+{emoji:"☂️",en:"umbrella",ipa:"/ʌmˈbrelə/",ru:"зонт",cat:"word"},
+{emoji:"🔤",en:"v",ipa:"/viː/",ru:"буква v, звук /v/",cat:"letter"},
+{emoji:"🦺",en:"vest",ipa:"/vest/",ru:"жилет",cat:"word"},
+{emoji:"🔤",en:"w",ipa:"/ˈdʌbljuː/",ru:"буква w, звук /w/",cat:"letter"},
+{emoji:"🪟",en:"window",ipa:"/ˈwɪndəʊ/",ru:"окно",cat:"word"},
+{emoji:"🔤",en:"x",ipa:"/eks/",ru:"буква x, звук /ks/",cat:"letter"},
+{emoji:"📦",en:"box",ipa:"/bɒks/",ru:"коробка",cat:"word"},
+{emoji:"🔤",en:"y",ipa:"/waɪ/",ru:"буква y, звук /j/",cat:"letter"},
+{emoji:"🪀",en:"yo-yo",ipa:"/ˈjəʊjəʊ/",ru:"йо-йо",cat:"word"},
+{emoji:"🔤",en:"z",ipa:"/zed/",ru:"буква z, звук /z/",cat:"letter"},
+{emoji:"🦓",en:"zebra",ipa:"/ˈzebrə/",ru:"зебра",cat:"word"},
+{emoji:"👂",en:"listen",ipa:"/ˈlɪsn/",ru:"слушать",cat:"sound"}
+];
+var grid=document.getElementById('grid');
+var current="all";
+function speak(text,card){
+if(window.speechSynthesis){window.speechSynthesis.cancel();}
+var u=new SpeechSynthesisUtterance(text);
+u.lang="en-GB";u.rate=0.85;
+var voices=window.speechSynthesis.getVoices();
+for(var i=0;i<voices.length;i++){if(voices[i].lang==="en-GB"){u.voice=voices[i];break;}}
+u.onstart=function(){card.classList.add('speaking');};
+u.onend=function(){card.classList.remove('speaking');};
+u.onerror=function(){card.classList.remove('speaking');};
+window.speechSynthesis.speak(u);
+}
+function render(){
+grid.innerHTML="";
+for(var i=0;i<words.length;i++){
+var w=words[i];
+if(current!=="all"&&w.cat!==current){continue;}
+var card=document.createElement('div');
+card.className="card";
+var btn=document.createElement('button');
+btn.className="say";
+btn.textContent="🔊";
+(function(word,el){
+btn.onclick=function(){speak(word.en,el);};
+})(w,card);
+var e=document.createElement('div');e.className="emoji";e.textContent=w.emoji;
+var en=document.createElement('div');en.className="en";en.textContent=w.en;
+var ipa=document.createElement('div');ipa.className="ipa";ipa.textContent=w.ipa;
+var ru=document.createElement('div');ru.className="ru";ru.textContent=w.ru;
+card.appendChild(btn);card.appendChild(e);card.appendChild(en);card.appendChild(ipa);card.appendChild(ru);
+grid.appendChild(card);
+}
+}
+var btns=document.querySelectorAll('.filters button');
+for(var j=0;j<btns.length;j++){
+btns[j].onclick=function(){
+for(var k=0;k<btns.length;k++){btns[k].classList.remove('on');}
+this.classList.add('on');
+current=this.getAttribute('data-cat');
+render();
+};
+}
+render();
+</script>
+</body>
+</html>

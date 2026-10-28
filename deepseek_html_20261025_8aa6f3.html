@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Словарь · My best friend! 2a</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Roboto,sans-serif;background:linear-gradient(160deg,#1a1a2e,#16213e);min-height:100vh;padding:1.5rem 1rem;color:#f0f0f0}
+h1{text-align:center;font-size:1.9rem;color:#ffd700;margin-bottom:.4rem;text-transform:uppercase;letter-spacing:1px}
+p.sub{text-align:center;color:#a0a0c0;margin-bottom:1.2rem;font-size:.95rem}
+.filters{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;margin-bottom:1.4rem}
+.filters button{border:none;background:#2a2a4a;color:#ffd700;font-weight:700;padding:.55rem 1.1rem;border-radius:40px;cursor:pointer;font-size:.95rem;box-shadow:0 4px 10px -4px #000;transition:.15s;border:1px solid #3a3a6a}
+.filters button:hover{background:#3a3a6a}
+.filters button.active{background:#ffd700;color:#1a1a2e}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:1rem;max-width:900px;margin:0 auto}
+.card{background:#2a2a4a;border-radius:16px;padding:1.3rem .9rem;text-align:center;box-shadow:0 10px 22px -14px #000;border:2px solid transparent;transition:.2s;display:flex;flex-direction:column;align-items:center;gap:.5rem;position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:repeating-linear-gradient(90deg,#ffd700,#ffd700 10px,#333 10px,#333 20px)}
+.card.active{border-color:#ffd700;transform:translateY(-4px);box-shadow:0 18px 30px -14px #ffd700}
+.card .emoji{font-size:2.2rem}
+.card .word{font-size:1.4rem;font-weight:800;color:#fff;word-break:break-word}
+.card .ipa{font-family:'Courier New',monospace;color:#ffd700;background:#1a1a2e;padding:.1rem .7rem;border-radius:30px;font-size:.85rem;border:1px solid #ffd700}
+.card .trans{font-size:1.05rem;font-weight:600;color:#1a1a2e;background:#ffd700;padding:.3rem .9rem;border-radius:30px}
+.card .ex{font-size:.8rem;color:#a0a0c0;font-style:italic}
+.card button{border:none;background:#1a1a2e;color:#ffd700;width:46px;height:46px;border-radius:50%;font-size:1.4rem;cursor:pointer;box-shadow:0 4px 8px -4px #000;border:1px solid #ffd700}
+.card button:hover{background:#3a3a6a}
+</style>
+</head>
+<body>
+<h1>🎬 Мой лучший друг</h1>
+<p class="sub">Нажми на 🔊 — услышишь слово. Ещё раз 🔊 — остановит.</p>
+<div class="filters" id="filters">
+<button class="active" data-cat="all">Все</button>
+<button data-cat="action">Действия</button>
+<button data-cat="look">Внешность и характер</button>
+</div>
+<div class="grid" id="grid"></div>
+<script>
+var data=[
+{e:"⛷️",w:"skiing",i:"/ˈskiːɪŋ/",t:"катание на лыжах",x:"William is skiing.",c:"action"},
+{e:"⛵",w:"sailing",i:"/ˈseɪlɪŋ/",t:"плавание на лодке",x:"Tom is sailing.",c:"action"},
+{e:"⛸️",w:"skating",i:"/ˈskeɪtɪŋ/",t:"катание на коньках",x:"Rose is skating.",c:"action"},
+{e:"🎻",w:"playing the violin",i:"/pleɪɪŋ ðə ˌvaɪəˈlɪn/",t:"игра на скрипке",x:"Simon is playing the violin.",c:"action"},
+{e:"🏄",w:"surfing",i:"/ˈsɜːfɪŋ/",t:"сёрфинг",x:"Dan is surfing.",c:"action"},
+{e:"🤿",w:"diving",i:"/ˈdaɪvɪŋ/",t:"ныряние",x:"Bob is diving.",c:"action"},
+{e:"📏",w:"tall",i:"/tɔːl/",t:"высокий",x:"Craig is tall.",c:"look"},
+{e:"📉",w:"short",i:"/ʃɔːt/",t:"низкий",x:"He is short and plump.",c:"look"},
+{e:"🧸",w:"plump",i:"/plʌmp/",t:"пухлый",x:"He is quite plump.",c:"look"},
+{e:"🧍",w:"slim",i:"/slɪm/",t:"стройный",x:"She is tall and slim.",c:"look"},
+{e:"😂",w:"funny",i:"/ˈfʌni/",t:"смешной",x:"He is very funny.",c:"look"},
+{e:"🤝",w:"kind",i:"/kaɪnd/",t:"добрый",x:"Craig is kind.",c:"look"},
+{e:"😊",w:"friendly",i:"/ˈfrendli/",t:"дружелюбный",x:"He is friendly.",c:"look"},
+{e:"👫",w:"best friend",i:"/best frend/",t:"лучший друг",x:"Craig is my best friend.",c:"look"}
+];
+var grid=document.getElementById('grid');
+var currentCard=null;
+var voices=[];
+if(window.speechSynthesis){window.speechSynthesis.onvoiceschanged=function(){voices=window.speechSynthesis.getVoices();};voices=window.speechSynthesis.getVoices();}
+function speak(text,card){
+if(!window.speechSynthesis)return;
+if(window.speechSynthesis.speaking){window.speechSynthesis.cancel();if(currentCard){currentCard.classList.remove('active');currentCard=null;}return;}
+var u=new SpeechSynthesisUtterance(text);
+u.lang='en-GB';u.rate=0.85;
+var en=voices.filter(function(v){return v.lang==='en-GB';})[0]||voices.filter(function(v){return v.lang.indexOf('en')===0;})[0];
+if(en)u.voice=en;
+window.speechSynthesis.speak(u);
+currentCard=card;card.classList.add('active');
+u.onend=function(){card.classList.remove('active');if(currentCard===card)currentCard=null;};
+}
+function render(cat){
+grid.innerHTML='';
+data.forEach(function(d){
+if(cat!=='all'&&d.c!==cat)return;
+var card=document.createElement('div');card.className='card';
+var em=document.createElement('div');em.className='emoji';em.textContent=d.e;
+var w=document.createElement('div');w.className='word';w.textContent=d.w;
+var ipa=document.createElement('div');ipa.className='ipa';ipa.textContent=d.i;
+var tr=document.createElement('div');tr.className='trans';tr.textContent=d.t;
+var ex=document.createElement('div');ex.className='ex';ex.textContent=d.x;
+var btn=document.createElement('button');btn.textContent='🔊';
+btn.onclick=function(e){e.stopPropagation();speak(d.w,card);};
+card.onclick=function(){speak(d.w,card);};
+card.appendChild(em);card.appendChild(w);card.appendChild(ipa);card.appendChild(tr);card.appendChild(ex);card.appendChild(btn);
+grid.appendChild(card);
+});
+}
+document.getElementById('filters').addEventListener('click',function(e){
+var b=e.target;
+if(b.tagName!=='BUTTON')return;
+var cat=b.getAttribute('data-cat');
+document.querySelectorAll('#filters button').forEach(function(x){x.classList.remove('active');});
+b.classList.add('active');
+render(cat);
+});
+render('all');
+</script>
+</body>
+</html>

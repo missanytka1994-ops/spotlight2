@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>School subjects 2b — словарик</title>
+<meta name="description" content="Словарик урока School subjects 2b: triangle, circle, square, clap your hands, stamp your feet, stand up, sit down, open/close your book, Next door.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Verdana,sans-serif;background:#2b1f33;color:#f4f0f7;padding:18px}
+header{text-align:center;margin-bottom:14px}
+h1{font-size:26px;color:#f2b84b}
+.sub{font-size:14px;color:#b0a0b8;margin-top:4px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:16px 0}
+.filters button{border:2px solid #f2b84b;background:#3d2b47;color:#f2b84b;border-radius:20px;padding:7px 14px;font-size:14px;cursor:pointer;font-weight:600}
+.filters button.on{background:#f2b84b;color:#2b1f33}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;max-width:1000px;margin:0 auto}
+.card{background:#3d2b47;border:3px solid #5a3f68;border-radius:14px;padding:14px 12px;position:relative;transition:.2s;box-shadow:0 3px 0 #1a111f}
+.card.speaking{border-color:#f2b84b;background:#4a3557;transform:translateY(-2px);box-shadow:0 0 15px rgba(242, 184, 75, 0.2)}
+.tag{position:absolute;top:-10px;left:14px;background:#f2b84b;color:#2b1f33;font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;letter-spacing:1px}
+.emoji{font-size:34px;line-height:1;margin-top:4px}
+.en{font-size:19px;font-weight:700;color:#f2b84b;margin-top:4px}
+.ipa{font-size:13px;color:#b0a0b8;margin-top:2px}
+.ru{font-size:14px;color:#d4c8db;margin-top:3px}
+.say{position:absolute;top:8px;right:8px;width:32px;height:32px;border-radius:50%;border:none;background:#f2b84b;color:#2b1f33;font-size:15px;cursor:pointer}
+.say:hover{background:#d9a33b}
+footer{text-align:center;font-size:13px;color:#b0a0b8;margin-top:22px}
+@media(max-width:480px){h1{font-size:21px}.grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px}.en{font-size:17px}.emoji{font-size:28px}}
+</style>
+</head>
+<body>
+<header>
+<h1>🎭 School subjects 2b</h1>
+<p class="sub">Театральные команды и фигуры</p>
+</header>
+<div class="filters">
+<button class="on" data-cat="all">Все</button>
+<button data-cat="shape">Фигуры</button>
+<button data-cat="command">Команды</button>
+<button data-cat="phrase">Фразы</button>
+</div>
+<div class="grid" id="grid"></div>
+<footer>Spotlight 3 • Module 2 • Lesson 2b</footer>
+<script>
+var words=[
+{tag:"SHAPE",emoji:"🔺",en:"triangle",ipa:"/ˈtraɪæŋɡl/",ru:"треугольник",cat:"shape"},
+{tag:"SHAPE",emoji:"🔴",en:"circle",ipa:"/ˈsɜːkl/",ru:"круг",cat:"shape"},
+{tag:"SHAPE",emoji:"🟦",en:"square",ipa:"/skweə/",ru:"квадрат",cat:"shape"},
+{tag:"COMMAND",emoji:"👏",en:"Clap your hands!",ipa:"/klæp jɔː hændz/",ru:"Хлопай в ладоши!",cat:"command"},
+{tag:"COMMAND",emoji:"🦶",en:"Stamp your feet!",ipa:"/stæmp jɔː fiːt/",ru:"Топай ногами!",cat:"command"},
+{tag:"COMMAND",emoji:"🧍",en:"Stand up!",ipa:"/stænd ʌp/",ru:"Встань!",cat:"command"},
+{tag:"COMMAND",emoji:"🪑",en:"Sit down!",ipa:"/sɪt daʊn/",ru:"Сядь!",cat:"command"},
+{tag:"COMMAND",emoji:"📖",en:"Open your book!",ipa:"/ˈəʊpən jɔː bʊk/",ru:"Открой книгу!",cat:"command"},
+{tag:"COMMAND",emoji:"📕",en:"Close your book!",ipa:"/kləʊz jɔː bʊk/",ru:"Закрой книгу!",cat:"command"},
+{tag:"PHRASE",emoji:"🙌",en:"Come on, everybody!",ipa:"/kʌm ɒn ˈevriˌbɒdi/",ru:"Давайте все сюда!",cat:"phrase"},
+{tag:"PHRASE",emoji:"🚪",en:"Next door",ipa:"/nekst dɔː/",ru:"по соседству",cat:"phrase"}
+];
+var grid=document.getElementById('grid');
+var current="all";
+function speak(text,card){
+if(window.speechSynthesis){window.speechSynthesis.cancel();}
+var u=new SpeechSynthesisUtterance(text);
+u.lang="en-GB";u.rate=0.85;
+var voices=window.speechSynthesis.getVoices();
+for(var i=0;i<voices.length;i++){if(voices[i].lang==="en-GB"){u.voice=voices[i];break;}}
+u.onstart=function(){card.classList.add('speaking');};
+u.onend=function(){card.classList.remove('speaking');};
+u.onerror=function(){card.classList.remove('speaking');};
+window.speechSynthesis.speak(u);
+}
+function render(){
+grid.innerHTML="";
+for(var i=0;i<words.length;i++){
+var w=words[i];
+if(current!=="all"&&w.cat!==current){continue;}
+var card=document.createElement('div');
+card.className="card";
+var tag=document.createElement('div');tag.className="tag";tag.textContent=w.tag;
+var btn=document.createElement('button');
+btn.className="say";
+btn.textContent="🔊";
+(function(word,el){
+btn.onclick=function(){speak(word.en,el);};
+})(w,card);
+var e=document.createElement('div');e.className="emoji";e.textContent=w.emoji;
+var en=document.createElement('div');en.className="en";en.textContent=w.en;
+var ipa=document.createElement('div');ipa.className="ipa";ipa.textContent=w.ipa;
+var ru=document.createElement('div');ru.className="ru";ru.textContent=w.ru;
+card.appendChild(tag);card.appendChild(btn);card.appendChild(e);card.appendChild(en);card.appendChild(ipa);card.appendChild(ru);
+grid.appendChild(card);
+}
+}
+var btns=document.querySelectorAll('.filters button');
+for(var j=0;j<btns.length;j++){
+btns[j].onclick=function(){
+for(var k=0;k<btns.length;k++){btns[k].classList.remove('on');}
+this.classList.add('on');
+current=this.getAttribute('data-cat');
+render();
+};
+}
+render();
+</script>
+</body>
+</html>

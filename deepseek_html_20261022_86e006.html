@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hello! Meet the Characters — словарик</title>
+<meta name="description" content="Словарик урока Hello!: Nanny Shine, Lulu, Larry, Chuckles и фразы I'm…, This is…, Hello!, Goodbye!, What's your name?">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Verdana,sans-serif;background:#f3effa;color:#2e2440;padding:18px}
+header{text-align:center;margin-bottom:14px}
+h1{font-size:26px;color:#5b3f8c}
+.sub{font-size:14px;color:#7a6a95;margin-top:4px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:16px 0}
+.filters button{border:2px solid #8f6fc4;background:#fff;color:#5b3f8c;border-radius:20px;padding:7px 14px;font-size:14px;cursor:pointer;font-weight:600}
+.filters button.on{background:#8f6fc4;color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;max-width:1000px;margin:0 auto}
+.card{background:#fdfbff;border:3px solid #ddd2ef;border-radius:14px;padding:12px;position:relative;transition:.2s;box-shadow:0 3px 0 #ece5f7}
+.card.speaking{border-color:#e08b3f;background:#fdf6ec;transform:translateY(-2px)}
+.emoji{font-size:34px;line-height:1}
+.en{font-size:19px;font-weight:700;color:#5b3f8c;margin-top:4px}
+.ipa{font-size:13px;color:#9585ad;margin-top:2px}
+.ru{font-size:14px;color:#3a3050;margin-top:3px}
+.say{position:absolute;top:8px;right:8px;width:32px;height:32px;border-radius:50%;border:none;background:#8f6fc4;color:#fff;font-size:15px;cursor:pointer}
+.say:hover{background:#7153a8}
+footer{text-align:center;font-size:13px;color:#9585ad;margin-top:22px}
+@media(max-width:480px){h1{font-size:21px}.grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px}.en{font-size:17px}.emoji{font-size:28px}}
+</style>
+</head>
+<body>
+<header>
+<h1>🎟️ Hello! Meet the Characters</h1>
+<p class="sub">Герои курса и первые фразы знакомства</p>
+</header>
+<div class="filters">
+<button class="on" data-cat="all">Все</button>
+<button data-cat="hero">Герои</button>
+<button data-cat="phrase">Фразы</button>
+<button data-cat="greet">Приветствия</button>
+</div>
+<div class="grid" id="grid"></div>
+<footer>Spotlight 2 • Starter • Hello!</footer>
+<script>
+var words=[
+{emoji:"👩‍🏫",en:"Nanny Shine",ipa:"/ˈnæni ʃaɪn/",ru:"Няня Шайн",cat:"hero"},
+{emoji:"👧",en:"Lulu",ipa:"/ˈluːluː/",ru:"Лулу",cat:"hero"},
+{emoji:"👦",en:"Larry",ipa:"/ˈlæri/",ru:"Ларри",cat:"hero"},
+{emoji:"🐒",en:"Chuckles",ipa:"/ˈtʃʌklz/",ru:"Чаклз",cat:"hero"},
+{emoji:"🙋",en:"I'm…",ipa:"/aɪm/",ru:"Я…",cat:"phrase"},
+{emoji:"👉",en:"This is…",ipa:"/ðɪs ɪz/",ru:"Это…",cat:"phrase"},
+{emoji:"❓",en:"What's your name?",ipa:"/wɒts jɔː neɪm/",ru:"Как тебя зовут?",cat:"phrase"},
+{emoji:"🏷️",en:"name",ipa:"/neɪm/",ru:"имя",cat:"phrase"},
+{emoji:"👋",en:"Hello!",ipa:"/həˈləʊ/",ru:"Привет!",cat:"greet"},
+{emoji:"🚪",en:"Goodbye!",ipa:"/ˌɡʊdˈbaɪ/",ru:"Пока!",cat:"greet"},
+{emoji:"🙌",en:"Hi!",ipa:"/haɪ/",ru:"Привет!",cat:"greet"},
+{emoji:"🙂",en:"How are you?",ipa:"/haʊ ɑː juː/",ru:"Как дела?",cat:"greet"},
+{emoji:"👍",en:"Fine, thanks.",ipa:"/faɪn θæŋks/",ru:"Хорошо, спасибо.",cat:"greet"}
+];
+var grid=document.getElementById('grid');
+var current="all";
+function speak(text,card){
+if(window.speechSynthesis){window.speechSynthesis.cancel();}
+var u=new SpeechSynthesisUtterance(text);
+u.lang="en-GB";u.rate=0.85;
+var voices=window.speechSynthesis.getVoices();
+for(var i=0;i<voices.length;i++){if(voices[i].lang==="en-GB"){u.voice=voices[i];break;}}
+u.onstart=function(){card.classList.add('speaking');};
+u.onend=function(){card.classList.remove('speaking');};
+u.onerror=function(){card.classList.remove('speaking');};
+window.speechSynthesis.speak(u);
+}
+function render(){
+grid.innerHTML="";
+for(var i=0;i<words.length;i++){
+var w=words[i];
+if(current!=="all"&&w.cat!==current){continue;}
+var card=document.createElement('div');
+card.className="card";
+var btn=document.createElement('button');
+btn.className="say";
+btn.textContent="🔊";
+(function(word,el){
+btn.onclick=function(){speak(word.en,el);};
+})(w,card);
+var e=document.createElement('div');e.className="emoji";e.textContent=w.emoji;
+var en=document.createElement('div');en.className="en";en.textContent=w.en;
+var ipa=document.createElement('div');ipa.className="ipa";ipa.textContent=w.ipa;
+var ru=document.createElement('div');ru.className="ru";ru.textContent=w.ru;
+card.appendChild(btn);card.appendChild(e);card.appendChild(en);card.appendChild(ipa);card.appendChild(ru);
+grid.appendChild(card);
+}
+}
+var btns=document.querySelectorAll('.filters button');
+for(var j=0;j<btns.length;j++){
+btns[j].onclick=function(){
+for(var k=0;k<btns.length;k++){btns[k].classList.remove('on');}
+this.classList.add('on');
+current=this.getAttribute('data-cat');
+render();
+};
+}
+render();
+</script>
+</body>
+</html>

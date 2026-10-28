@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Словарь · Back together! 1b</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Roboto,sans-serif;background:linear-gradient(160deg,#fff8e7,#f5e6c8);min-height:100vh;padding:1.5rem 1rem;color:#3d2b1a}
+h1{text-align:center;font-size:1.9rem;color:#5a3e1b;margin-bottom:.4rem}
+p.sub{text-align:center;color:#8a6b4a;margin-bottom:1.2rem;font-size:.95rem}
+.filters{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;margin-bottom:1.4rem}
+.filters button{border:none;background:#fff;color:#6b4a1f;font-weight:700;padding:.55rem 1.1rem;border-radius:40px;cursor:pointer;font-size:.95rem;box-shadow:0 4px 10px -4px #d4a95c;transition:.15s}
+.filters button:hover{background:#f5e6c8}
+.filters button.active{background:#b8860b;color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:1rem;max-width:960px;margin:0 auto}
+.card{background:#fff;border-radius:24px;padding:1.3rem .9rem;text-align:center;box-shadow:0 10px 22px -14px #b8860b;border:2px solid transparent;transition:.2s;display:flex;flex-direction:column;align-items:center;gap:.5rem}
+.card.active{border-color:#b8860b;transform:translateY(-4px);box-shadow:0 18px 30px -14px #b8860b}
+.card .emoji{font-size:2.2rem}
+.card .word{font-size:1.35rem;font-weight:800;color:#3d2b1a;word-break:break-word}
+.card .ipa{font-family:'Courier New',monospace;color:#8a6b4a;background:#fdf1d7;padding:.1rem .7rem;border-radius:30px;font-size:.85rem}
+.card .trans{font-size:1.05rem;font-weight:600;color:#6b4a1f;background:#f5e6c8;padding:.3rem .9rem;border-radius:30px}
+.card .ex{font-size:.8rem;color:#8a6b4a;font-style:italic}
+.card button{border:none;background:#fdf1d7;color:#b8860b;width:46px;height:46px;border-radius:50%;font-size:1.4rem;cursor:pointer;box-shadow:0 4px 8px -4px #d4a95c}
+.card button:hover{background:#f5e6c8}
+</style>
+</head>
+<body>
+<h1>🎒 Рюкзак Ларри</h1>
+<p class="sub">Нажми на 🔊 — услышишь слово. Ещё раз 🔊 — остановит.</p>
+<div class="filters" id="filters">
+<button class="active" data-cat="all">Все</button>
+<button data-cat="toys">Игрушки</button>
+<button data-cat="person">Данные о человеке</button>
+<button data-cat="shapes">Фигуры</button>
+<button data-cat="school">Школа</button>
+<button data-cat="polite">Вежливость</button>
+</div>
+<div class="grid" id="grid"></div>
+<script>
+var data=[
+{e:"🎁",w:"present",i:"/ˈpreznt/",t:"подарок",x:"Larry has got a present.",c:"toys"},
+{e:"💿",w:"CD",i:"/ˌsiː ˈdiː/",t:"диск",x:"This is a CD.",c:"toys"},
+{e:"✈️",w:"aeroplane",i:"/ˈeərəpleɪn/",t:"самолёт",x:"Look at the aeroplane!",c:"toys"},
+{e:"🎵",w:"musical box",i:"/ˈmjuːzɪkl bɒks/",t:"музыкальная шкатулка",x:"It's a musical box.",c:"toys"},
+{e:"🧸",w:"doll",i:"/dɒl/",t:"кукла",x:"Lulu has got a doll.",c:"toys"},
+{e:"⚽",w:"ball",i:"/bɔːl/",t:"мяч",x:"It's a red ball.",c:"toys"},
+{e:"🚂",w:"train",i:"/treɪn/",t:"поезд",x:"Chuckles has got a train.",c:"toys"},
+{e:"🎂",w:"age",i:"/eɪdʒ/",t:"возраст",x:"How old is he? — His age is 10.",c:"person"},
+{e:"🏫",w:"class",i:"/klɑːs/",t:"класс",x:"He is in class 4.",c:"person"},
+{e:"📛",w:"surname",i:"/ˈsɜːneɪm/",t:"фамилия",x:"What's Steve's surname?",c:"person"},
+{e:"📞",w:"phone number",i:"/fəʊn ˈnʌmbə/",t:"номер телефона",x:"What's his phone number?",c:"person"},
+{e:"🔺",w:"triangle",i:"/ˈtraɪæŋɡl/",t:"треугольник",x:"It's a triangle.",c:"shapes"},
+{e:"⭕",w:"circle",i:"/ˈsɜːkl/",t:"круг",x:"It's a circle.",c:"shapes"},
+{e:"⬜",w:"square",i:"/skweə/",t:"квадрат",x:"It's a square.",c:"shapes"},
+{e:"📖",w:"subject",i:"/ˈsʌbdʒɪkt/",t:"школьный предмет",x:"What's your favourite subject?",c:"school"},
+{e:"🙏",w:"Oh, thank you.",i:"/əʊ θæŋk juː/",t:"О, спасибо.",x:"Oh, thank you!",c:"polite"},
+{e:"😊",w:"You're welcome.",i:"/jɔː ˈwelkəm/",t:"Пожалуйста.",x:"— Thank you! — You're welcome.",c:"polite"}
+];
+var grid=document.getElementById('grid');
+var currentCard=null;
+var voices=[];
+if(window.speechSynthesis){window.speechSynthesis.onvoiceschanged=function(){voices=window.speechSynthesis.getVoices();};voices=window.speechSynthesis.getVoices();}
+function speak(text,card){
+if(!window.speechSynthesis)return;
+if(window.speechSynthesis.speaking){window.speechSynthesis.cancel();if(currentCard){currentCard.classList.remove('active');currentCard=null;}return;}
+var u=new SpeechSynthesisUtterance(text);
+u.lang='en-GB';u.rate=0.85;
+var en=voices.filter(function(v){return v.lang==='en-GB';})[0]||voices.filter(function(v){return v.lang.indexOf('en')===0;})[0];
+if(en)u.voice=en;
+window.speechSynthesis.speak(u);
+currentCard=card;card.classList.add('active');
+u.onend=function(){card.classList.remove('active');if(currentCard===card)currentCard=null;};
+}
+function render(cat){
+grid.innerHTML='';
+data.forEach(function(d){
+if(cat!=='all'&&d.c!==cat)return;
+var card=document.createElement('div');card.className='card';
+var em=document.createElement('div');em.className='emoji';em.textContent=d.e;
+var w=document.createElement('div');w.className='word';w.textContent=d.w;
+var ipa=document.createElement('div');ipa.className='ipa';ipa.textContent=d.i;
+var tr=document.createElement('div');tr.className='trans';tr.textContent=d.t;
+var ex=document.createElement('div');ex.className='ex';ex.textContent=d.x;
+var btn=document.createElement('button');btn.textContent='🔊';
+btn.onclick=function(e){e.stopPropagation();speak(d.w,card);};
+card.onclick=function(){speak(d.w,card);};
+card.appendChild(em);card.appendChild(w);card.appendChild(ipa);card.appendChild(tr);card.appendChild(ex);card.appendChild(btn);
+grid.appendChild(card);
+});
+}
+document.getElementById('filters').addEventListener('click',function(e){
+var b=e.target;
+if(b.tagName!=='BUTTON')return;
+var cat=b.getAttribute('data-cat');
+document.querySelectorAll('#filters button').forEach(function(x){x.classList.remove('active');});
+b.classList.add('active');
+render(cat);
+});
+render('all');
+</script>
+</body>
+</html>

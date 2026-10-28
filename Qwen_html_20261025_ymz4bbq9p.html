@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title> Финальный квест Module 1</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Comic Sans MS',cursive,sans-serif;background:linear-gradient(135deg,#fff9c4 0%,#fff176 50%,#ffee58 100%);min-height:100vh;padding:15px;color:#f57f17}
+h1{color:#e65100;text-align:center;font-size:28px;margin-bottom:10px;text-shadow:2px 2px 0 #fff}
+#game-container{max-width:750px;margin:0 auto;background:linear-gradient(135deg,#fff 0%,#fff9c4 100%);padding:25px;border-radius:25px;box-shadow:0 10px 30px rgba(0,0,0,0.2);border:5px solid #ffb300}
+#progress-bar{width:100%;height:25px;background:#fff9c4;border-radius:15px;overflow:hidden;margin-bottom:15px;border:3px solid #ffb300;position:relative}
+#progress-fill{height:100%;background:linear-gradient(90deg,#ffca28,#ffb300,#ffa000);width:0%;transition:width 0.5s}
+#progress-emoji{position:absolute;top:-3px;font-size:28px;transition:left 0.5s;z-index:10}
+#stats{display:flex;justify-content:space-around;flex-wrap:wrap;margin-bottom:20px;font-size:18px;font-weight:bold}
+.stat-box{background:#fff;border:3px solid #ffb300;border-radius:15px;padding:8px 15px;margin:5px}
+#hero-speech{background:#fff3e0;border:4px solid #ff9800;border-radius:20px;padding:15px;margin-bottom:20px;font-size:18px;line-height:1.5;position:relative}
+#hero-speech::before{content:'';font-size:40px;position:absolute;left:-50px;top:-10px}
+#question{font-size:22px;margin-bottom:20px;line-height:1.5;color:#e65100;text-align:center;font-weight:bold}
+.options{display:flex;flex-direction:column;gap:10px}
+.option-btn{background:linear-gradient(135deg,#81c784,#66bb6a);border:3px solid #388e3c;padding:15px;font-size:18px;border-radius:15px;cursor:pointer;font-family:inherit;font-weight:bold;color:#1b5e20;transition:all 0.2s;text-align:left}
+.option-btn:hover{transform:scale(1.02);background:linear-gradient(135deg,#66bb6a,#4caf50)}
+.input-field{padding:12px;font-size:18px;border:3px solid #ffb300;border-radius:12px;width:80%;margin-bottom:12px;font-family:inherit;text-align:center}
+.submit-btn{background:linear-gradient(135deg,#ff9800,#f57c00);color:white;border:3px solid #e65100;padding:12px 30px;font-size:18px;border-radius:12px;cursor:pointer;font-family:inherit;font-weight:bold}
+.feedback{margin-top:15px;font-size:22px;font-weight:bold;min-height:35px;text-align:center}
+.correct{color:#2e7d32}
+.wrong{color:#c62828;animation:shake 0.5s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+.confetti{position:fixed;width:12px;height:12px;top:-20px;animation:confetti-fall 3s linear forwards;z-index:1000}
+@keyframes confetti-fall{0%{transform:translateY(-100px) rotate(0deg);opacity:1}100%{transform:translateY(100vh) rotate(720deg);opacity:0}}
+.letter-tile{display:inline-block;background:#ffb74d;padding:12px 18px;margin:5px;border-radius:10px;font-size:22px;font-weight:bold;cursor:pointer;border:3px solid #f57c00}
+.letter-tile.used{opacity:0.3;pointer-events:none}
+#anagram-answer{font-size:28px;letter-spacing:6px;margin:15px 0;min-height:45px;color:#e65100;font-weight:bold;text-align:center;background:#fff8e1;padding:12px;border-radius:12px}
+.match-container{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:15px 0}
+.match-item{background:#ffb74d;padding:12px;border-radius:10px;cursor:pointer;font-size:16px;font-weight:bold;border:3px solid #f57c00;text-align:center}
+.match-item.selected{background:#ff9800;border-color:#e65100;transform:scale(1.05)}
+.match-item.matched{background:#81c784;border-color:#2e7d32;pointer-events:none}
+.word-builder{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:15px 0;min-height:60px;padding:15px;background:#fff8e1;border-radius:12px;border:3px dashed #ffb74d}
+.word-chip{background:#ffb74d;padding:10px 18px;border-radius:20px;cursor:pointer;font-size:16px;font-weight:bold;border:3px solid #f57c00}
+.word-chip.used{opacity:0.3;pointer-events:none}
+#final-screen{display:none;text-align:center}
+#word-list{text-align:left;display:inline-block;margin-top:20px;background:#fff8e1;padding:20px;border-radius:15px;border:4px dashed #ffb300;max-width:550px;font-size:18px}
+.word-item{margin:10px 0;cursor:pointer;padding:8px 12px;border-radius:10px;background:white}
+.word-item:hover{background:#fff9c4}
+#start-screen{text-align:center;padding:30px 20px}
+.start-btn{background:linear-gradient(135deg,#ff9800,#f57c00);color:white;border:4px solid #e65100;padding:20px 50px;font-size:26px;border-radius:25px;cursor:pointer;font-family:inherit;font-weight:bold;margin-top:20px}
+@media(max-width:600px){h1{font-size:22px}#question{font-size:18px}.option-btn{font-size:16px}}
+</style>
+</head>
+<body>
+<div id="start-screen">
+<h1>🏆 Финальный квест Module 1 🏆</h1>
+<h2 style="color:#e65100;font-size:26px;margin:15px 0">🎉 I love English! </h2>
+<div style="font-size:50px;margin:20px">👧🐻🦊️</div>
+<p style="font-size:20px;margin:20px 0">Пройди 35 шагов и докажи, что ты настоящий знаток Module 1!</p>
+<button class="start-btn" onclick="startGame()">🚀 Начать!</button>
+</div>
+<div id="game-screen" style="display:none">
+<h1> Финальный квест 🏆</h1>
+<div id="game-container">
+<div id="progress-bar"><div id="progress-fill"></div><div id="progress-emoji">🏆</div></div>
+<div id="stats">
+<div class="stat-box">⭐ <span id="score">0</span></div>
+<div class="stat-box">🔥 x<span id="combo">1</span></div>
+<div class="stat-box"> <span id="steps">0</span>/35</div>
+</div>
+<div id="hero-speech"></div>
+<div id="question"></div>
+<div id="input-area"></div>
+<div class="feedback" id="feedback"></div>
+</div>
+</div>
+<div id="final-screen">
+<h1>🏆 Ты — знаток Module 1! 🏆</h1>
+<h2 style="color:#e65100;margin:20px 0">🎉 Поздравляем! 🎉</h2>
+<div style="font-size:50px;margin:20px">🏆🌟</div>
+<p id="final-score" style="font-size:24px;color:#2e7d32;margin:20px 0"></p>
+<p style="font-size:20px;margin-bottom:20px">Все слова модуля (нажми 🔊):</p>
+<div id="word-list"></div>
+<button class="start-btn" onclick="location.reload()" style="margin-top:25px">🔄 Ещё раз</button>
+</div>
+<script>
+var steps=[
+{type:"choice",hero:"👧",speech:"Привет! Я Златовласка! Давай проверим, что ты помнишь из Module 1!",q:"Что значит 'mobile phone'?",options:[" фотоаппарат","📱 мобильный телефон","⌚ часы"," ключи"],ans:1},
+{type:"choice",hero:"🐻",speech:"Я медведь! Выбери правильный перевод!",q:"Что значит 'helmet'?",options:["🎩 шляпа","⛑️ шлем"," перчатки","🧥 пальто"],ans:1},
+{type:"match",hero:"",speech:"Соедини предметы с переводом!",q:"Соедини (английский → русский):",pairs:[["gloves","перчатки"],["coat","пальто"],["keys","ключи"],["hairbrush","расчёска"]]},
+{type:"anagram",hero:"🐿️",speech:"Собери слово! Это то, на чём катаются!",q:"Собери слово (ролики):",letters:["r","o","l","l","e","r"],ans:"roller"},
+{type:"fill",hero:"👧",speech:"Вставь пропущенное слово!",q:"She is _______ (танцует).",ans:"dancing"},
+{type:"tf",hero:"",speech:"Правда или ложь?",q:"'Swim' значит 'плыть под парусом'.",options:["✅ True","❌ False"],ans:1},
+{type:"choice",hero:"🦊",speech:"Выбери правильный перевод!",q:"Что значит 'ski'?",options:["🏊 плавать","️ кататься на лыжах","🤿 нырять","⛸️ кататься на коньках"],ans:1},
+{type:"translate",hero:"🐿️",speech:"Как сказать 'нырять'?",q:"Как по-английски 'нырять'?",options:["swim","sail","dive","ski"],ans:2},
+{type:"sort",hero:"",speech:"Расставь числа по порядку!",q:"Расставь (впиши через запятую): 95, 30, 60, 81, 50",ans:"30, 50, 60, 81, 95"},
+{type:"builder",hero:"🐻",speech:"Собери предложение!",q:"Собери:",words:["She","is","dancing","now"],ans:"She is dancing now"},
+{type:"choice",hero:"🦊",speech:"Выбери правильный вариант!",q:"He _______ cook really well.",options:["is","can","are","am"],ans:1},
+{type:"missing",hero:"🐿️",speech:"Вставь буквы!",q:"Вставь: s_ _ m (плавать)",ans:"wi"},
+{type:"memory",hero:"👧",speech:"Запомни за 3 секунды!",q:"Запомни слово:",word:"skate",options:["skate","state","skirt","skip"],ans:0},
+{type:"anagram",hero:"🐻",speech:"Собери число!",q:"Собери (30):",letters:["t","h","i","r","t","y"],ans:"thirty"},
+{type:"choice",hero:"",speech:"Выбери предлог!",q:"The phone is _______ the table.",options:["in","on","under","behind"],ans:1},
+{type:"fill",hero:"️",speech:"Вставь предлог!",q:"The camera is _______ the box (внутри).",ans:"in"},
+{type:"translate",hero:"👧",speech:"Что значит?",q:"Что значит 'next to'?",options:["на","в","рядом с","под"],ans:2},
+{type:"odd",hero:"🐻",speech:"Найди лишнее!",q:"Найди лишнее (не действие):",options:["swim","dance","gloves","sing"],ans:2},
+{type:"sequence",hero:"🦊",speech:"Продолжи ряд чисел!",q:"30, 40, 50, ...",options:["55","60","70","80"],ans:1},
+{type:"tf",hero:"🐿️",speech:"Правда?",q:"'Behind' значит 'перед'.",options:["✅ True"," False"],ans:1},
+{type:"builder",hero:"👧",speech:"Собери фразу!",q:"Собери:",words:["The","keys","are","on","the","table"],ans:"The keys are on the table"},
+{type:"choice",hero:"🐻",speech:"Как описать Эллен?",q:"Ellen is slim and has got...",options:["short blonde hair","long dark hair","curly red hair","no hair"],ans:1},
+{type:"fill",hero:"🦊",speech:"Вставь слово!",q:"She is quite _______ (невысокая).",ans:"short"},
+{type:"anagram",hero:"🐿️",speech:"Собери слово!",q:"Собери (петь):",letters:["s","i","n","g"],ans:"sing"},
+{type:"match",hero:"👧",speech:"Соедини вопросы и ответы!",q:"Соедини:",pairs:[["How old...?","Thirty-six."],["Is he...?","No, he isn't."],["What does she...?","She's tall."],["Have you got...?","No, it's on the shelf."]]},
+{type:"choice",hero:"🐻",speech:"Что делает Боб?",q:"Bob is _______ (бегает).",options:["swimming","running","dancing","singing"],ans:1},
+{type:"tf",hero:"🦊",speech:"Правда?",q:"'One hundred' — это 100.",options:["✅ True","❌ False"],ans:0},
+{type:"builder",hero:"️",speech:"Собери!",q:"Собери:",words:["Can","you","ride","a","bike"],ans:"Can you ride a bike"},
+{type:"missing",hero:"",speech:"Вставь буквы!",q:"Вставь: e_ _ h t (8 в eighty)",ans:"ig"},
+{type:"choice",hero:"🐻",speech:"Где ролики?",q:"The roller blades are _______ the chair (рядом).",options:["on","in","next to","under"],ans:2},
+{type:"anagram",hero:"🦊",speech:"Собери!",q:"Собери (слушать):",letters:["l","i","s","t","e","n"],ans:"listen"},
+{type:"translate",hero:"️",speech:"Что значит?",q:"Что значит 'slim'?",options:["высокий","стройный","низкий","полный"],ans:1},
+{type:"tf",hero:"👧",speech:"Правда?",q:"'Dive' значит 'кататься на лыжах'.",options:["✅ True","❌ False"],ans:1},
+{type:"builder",hero:"",speech:"Собери предложение!",q:"Собери:",words:["Harry","and","Tom","aren't","sleeping"],ans:"Harry and Tom aren't sleeping"},
+{type:"choice",hero:"🦊",speech:"Последний вопрос!",q:"Сколько будет fifty + fifty?",options:["ninety","one hundred","eighty","seventy"],ans:1}
+];
+var currentStep=0,score=0,combo=1,matchState=null,memoryWord="",anagramCurrent="",finalWords=["mobile phone","camera","helmet","hairbrush","keys","roller blades","gloves","coat","watch","clock","swim","sail","skate","dive","ski","dance","sing","run","write","listen","talk","thirty","fifty","sixty","eighty-one","ninety-five","one hundred","on","in","next to","behind","under","slim","tall","short"];
+function startGame(){document.getElementById("start-screen").style.display="none";document.getElementById("game-screen").style.display="block";loadStep()}
+function loadStep(){if(currentStep>=steps.length){showFinal();return}var step=steps[currentStep];document.getElementById("progress-fill").style.width=((currentStep/steps.length)*100)+"%";document.getElementById("progress-emoji").style.left=((currentStep/steps.length)*85)+"%";document.getElementById("steps").innerText=currentStep;document.getElementById("hero-speech").innerHTML="<b>"+step.hero+"</b> "+step.speech;document.getElementById("question").innerText=step.q;var inputArea=document.getElementById("input-area");inputArea.innerHTML="";document.getElementById("feedback").innerText="";document.getElementById("feedback").className="feedback";if(step.type==="choice"||step.type==="sequence"||step.type==="odd"||step.type==="tf"||step.type==="translate"){var div=document.createElement("div");div.className="options";for(var i=0;i<step.options.length;i++){var btn=document.createElement("button");btn.className="option-btn";btn.innerText=step.options[i];(function(idx){btn.onclick=function(){checkChoice(idx)}})(i);div.appendChild(btn)}inputArea.appendChild(div)}else if(step.type==="fill"||step.type==="sort"||step.type==="missing"){var inp=document.createElement("input");inp.type="text";inp.className="input-field";inp.id="user-input";var btn=document.createElement("button");btn.className="submit-btn";btn.innerText="✅ Проверить";btn.onclick=checkText;inputArea.appendChild(inp);inputArea.appendChild(btn)}else if(step.type==="anagram"){var answerDiv=document.createElement("div");answerDiv.id="anagram-answer";answerDiv.innerText="_ ".repeat(step.letters.length);inputArea.appendChild(answerDiv);var tilesDiv=document.createElement("div");for(var i=0;i<step.letters.length;i++){var tile=document.createElement("span");tile.className="letter-tile";tile.innerText=step.letters[i];tile.dataset.letter=step.letters[i];(function(t){tile.onclick=function(){clickLetter(t)}})(tile);tilesDiv.appendChild(tile)}inputArea.appendChild(tilesDiv)}else if(step.type==="match"){var container=document.createElement("div");container.className="match-container";var leftCol=document.createElement("div");leftCol.className="match-col";var rightCol=document.createElement("div");rightCol.className="match-col";var shuffledRight=step.pairs.slice().sort(function(){return Math.random()-0.5});for(var i=0;i<step.pairs.length;i++){var leftItem=document.createElement("div");leftItem.className="match-item";leftItem.innerText=step.pairs[i][0];leftItem.dataset.side="left";leftItem.dataset.value=step.pairs[i][0];(function(el){leftItem.onclick=function(){clickMatch(el)}})(leftItem);leftCol.appendChild(leftItem);var rightItem=document.createElement("div");rightItem.className="match-item";rightItem.innerText=shuffledRight[i][1];rightItem.dataset.side="right";rightItem.dataset.value=shuffledRight[i][0];(function(el){rightItem.onclick=function(){clickMatch(el)}})(rightItem);rightCol.appendChild(rightItem)}container.appendChild(leftCol);container.appendChild(rightCol);inputArea.appendChild(container);matchState={selected:null,matched:0,total:step.pairs.length}}else if(step.type==="builder"){var answerDiv=document.createElement("div");answerDiv.className="word-builder";answerDiv.id="builder-answer";inputArea.appendChild(answerDiv);var wordsDiv=document.createElement("div");var shuffled=step.words.slice().sort(function(){return Math.random()-0.5});for(var i=0;i<shuffled.length;i++){var chip=document.createElement("span");chip.className="word-chip";chip.innerText=shuffled[i];chip.dataset.word=shuffled[i];(function(c){chip.onclick=function(){clickWordChip(c)}})(chip);wordsDiv.appendChild(chip)}inputArea.appendChild(wordsDiv)}else if(step.type==="memory"){memoryWord=step.word;var showDiv=document.createElement("div");showDiv.style.fontSize="48px";showDiv.style.fontWeight="bold";showDiv.style.color="#e65100";showDiv.style.padding="25px";showDiv.innerText=step.word;inputArea.appendChild(showDiv);setTimeout(function(){inputArea.innerHTML="";var optsDiv=document.createElement("div");optsDiv.className="options";for(var i=0;i<step.options.length;i++){var btn=document.createElement("button");btn.className="option-btn";btn.innerText=step.options[i];(function(idx){btn.onclick=function(){checkChoice(idx)}})(i);optsDiv.appendChild(btn)}inputArea.appendChild(optsDiv)},3000)}}
+function clickLetter(tile){if(tile.classList.contains("used"))return;anagramCurrent+=tile.dataset.letter;tile.classList.add("used");document.getElementById("anagram-answer").innerText=anagramCurrent.split("").join(" ")+" _".repeat(steps[currentStep].letters.length-anagramCurrent.length);if(anagramCurrent.length===steps[currentStep].letters.length)setTimeout(checkAnagram,500)}
+function checkAnagram(){var fb=document.getElementById("feedback");if(anagramCurrent.toLowerCase()===steps[currentStep].ans.toLowerCase()){fb.innerText="Верно! 🎉";fb.className="feedback correct";score+=10*combo;combo++;if(combo>3)combo=3;spawnConfetti();speak("Well done!")}else{fb.innerText="Правильно: "+steps[currentStep].ans;fb.className="feedback wrong";combo=1}speak("Well done!");updateScore();setTimeout(function(){currentStep++;anagramCurrent="";loadStep()},1200)}
+function clickMatch(el){if(el.classList.contains("matched"))return;if(!matchState.selected){matchState.selected=el;el.classList.add("selected")}else{if(matchState.selected===el){el.classList.remove("selected");matchState.selected=null;return}if(matchState.selected.dataset.side===el.dataset.side){matchState.selected.classList.remove("selected");matchState.selected=el;el.classList.add("selected");return}var leftVal,rightVal;if(matchState.selected.dataset.side==="left"){leftVal=matchState.selected.dataset.value;rightVal=el.dataset.value}else{leftVal=el.dataset.value;rightVal=matchState.selected.dataset.value}if(leftVal===rightVal){matchState.selected.classList.remove("selected");matchState.selected.classList.add("matched");el.classList.add("matched");matchState.matched++;if(matchState.matched===matchState.total){var fb=document.getElementById("feedback");fb.innerText="Все пары! 🎉";fb.className="feedback correct";score+=20*combo;combo++;if(combo>3)combo=3;spawnConfetti();updateScore();setTimeout(function(){currentStep++;loadStep()},1200)}}else{var fb=document.getElementById("feedback");fb.innerText="Не совпадает!";fb.className="feedback wrong";combo=1;matchState.selected.classList.remove("selected")}matchState.selected=null}}
+function clickWordChip(chip){if(chip.classList.contains("used"))return;chip.classList.add("used");var answerDiv=document.getElementById("builder-answer");var span=document.createElement("span");span.className="word-chip";span.innerText=chip.dataset.word;span.onclick=function(){chip.classList.remove("used");span.remove()};answerDiv.appendChild(span)}
+function checkBuilder(){var chips=document.querySelectorAll("#builder-answer .word-chip");var userAnswer=[];for(var i=0;i<chips.length;i++)userAnswer.push(chips[i].innerText);var fb=document.getElementById("feedback");if(userAnswer.join(" ")===steps[currentStep].ans){fb.innerText="Отлично! 🎉";fb.className="feedback correct";score+=15*combo;combo++;if(combo>3)combo=3;spawnConfetti();speak("Perfect!")}else{fb.innerText="Правильно: "+steps[currentStep].ans;fb.className="feedback wrong";combo=1}speak("Perfect!");updateScore();setTimeout(function(){currentStep++;loadStep()},1200)}
+function checkChoice(idx){var step=steps[currentStep];var fb=document.getElementById("feedback");if(idx===step.ans){fb.innerText="Верно! ✨";fb.className="feedback correct";score+=10*combo;combo++;if(combo>3)combo=3;spawnConfetti();speak("Well done!")}else{fb.innerText="Ответ: "+step.options[step.ans];fb.className="feedback wrong";combo=1}speak("Well done!");updateScore();setTimeout(function(){currentStep++;loadStep()},1000)}
+function checkText(){var inp=document.getElementById("user-input");var val=inp.value.trim().toLowerCase();var step=steps[currentStep];var fb=document.getElementById("feedback");if(val===step.ans.toLowerCase()){fb.innerText="Верно! ✨";fb.className="feedback correct";score+=10*combo;combo++;if(combo>3)combo=3;spawnConfetti();speak("Well done!")}else{fb.innerText="Правильно: "+step.ans;fb.className="feedback wrong";combo=1}speak("Well done!");updateScore();setTimeout(function(){currentStep++;loadStep()},1200)}
+function updateScore(){document.getElementById("score").innerText=score;document.getElementById("combo").innerText=combo}
+function spawnConfetti(){var colors=["#ff6b6b","#ffd93d","#6bcb77","#4d96ff","#ff6bcb"];for(var i=0;i<30;i++){var c=document.createElement("div");c.className="confetti";c.style.left=Math.random()*100+"vw";c.style.background=colors[Math.floor(Math.random()*colors.length)];document.body.appendChild(c);setTimeout(function(el){el.remove()},3000,c)}}
+function showFinal(){document.getElementById("game-screen").style.display="none";document.getElementById("final-screen").style.display="block";document.getElementById("final-score").innerText="⭐ Счёт: "+score+" очков!";var list=document.getElementById("word-list");for(var i=0;i<finalWords.length;i++){var div=document.createElement("div");div.className="word-item";div.innerText="🔊 "+finalWords[i];(function(w){div.onclick=function(){speakWord(w)}})(finalWords[i]);list.appendChild(div)}for(var j=0;j<50;j++)spawnConfetti()}
+function speakWord(text){var u=new SpeechSynthesisUtterance(text);u.lang="en-GB";u.rate=0.85;window.speechSynthesis.cancel();window.speechSynthesis.speak(u)}
+function speak(text){var u=new SpeechSynthesisUtterance(text);u.lang="en-GB";u.rate=0.85;window.speechSynthesis.cancel();window.speechSynthesis.speak(u)}
+</script>
+</body>
+</html>

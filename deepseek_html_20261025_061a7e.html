@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Словарь · Back together!</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Roboto,sans-serif;background:linear-gradient(160deg,#f5eeff,#e6d9ff);min-height:100vh;padding:1.5rem 1rem;color:#2d1b4e}
+h1{text-align:center;font-size:1.9rem;color:#3b1e6e;margin-bottom:.4rem}
+p.sub{text-align:center;color:#6d4bb3;margin-bottom:1.2rem;font-size:.95rem}
+.filters{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;margin-bottom:1.4rem}
+.filters button{border:none;background:#fff;color:#4a2d8c;font-weight:700;padding:.55rem 1.1rem;border-radius:40px;cursor:pointer;font-size:.95rem;box-shadow:0 4px 10px -4px #a88bff;transition:.15s}
+.filters button:hover{background:#efe7ff}
+.filters button.active{background:#6b4eff;color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;max-width:900px;margin:0 auto}
+.card{background:#fff;border-radius:24px;padding:1.3rem .9rem;text-align:center;box-shadow:0 10px 22px -14px #7a5fd0;border:2px solid transparent;transition:.2s;display:flex;flex-direction:column;align-items:center;gap:.5rem}
+.card.active{border-color:#6b4eff;transform:translateY(-4px);box-shadow:0 18px 30px -14px #6b4eff}
+.card .emoji{font-size:2.2rem}
+.card .word{font-size:1.4rem;font-weight:800;color:#2f1b5e}
+.card .ipa{font-family:'Courier New',monospace;color:#6f5b9c;background:#f3edff;padding:.1rem .7rem;border-radius:30px;font-size:.85rem}
+.card .trans{font-size:1.05rem;font-weight:600;color:#4a2d8c;background:#e8deff;padding:.3rem .9rem;border-radius:30px}
+.card .ex{font-size:.8rem;color:#7660a3;font-style:italic}
+.card button{border:none;background:#f0e9ff;color:#5936b0;width:46px;height:46px;border-radius:50%;font-size:1.4rem;cursor:pointer;box-shadow:0 4px 8px -4px #a88bff}
+.card button:hover{background:#d9c9ff}
+</style>
+</head>
+<body>
+<h1>🐵 Back together!</h1>
+<p class="sub">Нажми на 🔊 — услышишь слово. Ещё раз 🔊 — остановит.</p>
+<div class="filters" id="filters">
+<button class="active" data-cat="all">Все</button>
+<button data-cat="action">Действие</button>
+<button data-cat="feeling">Чувства</button>
+<button data-cat="phrase">Фраза</button>
+</div>
+<div class="grid" id="grid"></div>
+<script>
+var data=[
+{e:"🤝",w:"join",i:"/dʒɔɪn/",t:"присоединяться",x:"We're happy you can join us!",c:"action"},
+{e:"🧠",w:"remember",i:"/rɪˈmembə/",t:"помнить",x:"Remember Larry and Lulu?",c:"action"},
+{e:"🌟",w:"hope",i:"/həʊp/",t:"надеяться",x:"We hope you feel the same!",c:"feeling"},
+{e:"💗",w:"feel",i:"/fiːl/",t:"чувствовать",x:"We hope you feel the same!",c:"feeling"},
+{e:"💬",w:"Nice to see you!",i:"/naɪs tə siː juː/",t:"Рад тебя видеть!",x:"Nice to see you too!",c:"phrase"}
+];
+var grid=document.getElementById('grid');
+var currentCard=null;
+var voices=[];
+if(window.speechSynthesis){window.speechSynthesis.onvoiceschanged=function(){voices=window.speechSynthesis.getVoices();};voices=window.speechSynthesis.getVoices();}
+function speak(text,card){
+if(!window.speechSynthesis)return;
+if(window.speechSynthesis.speaking){window.speechSynthesis.cancel();if(currentCard){currentCard.classList.remove('active');currentCard=null;}return;}
+var u=new SpeechSynthesisUtterance(text);
+u.lang='en-GB';u.rate=0.85;
+var en=voices.filter(function(v){return v.lang==='en-GB';})[0]||voices.filter(function(v){return v.lang.indexOf('en')===0;})[0];
+if(en)u.voice=en;
+window.speechSynthesis.speak(u);
+currentCard=card;card.classList.add('active');
+u.onend=function(){card.classList.remove('active');if(currentCard===card)currentCard=null;};
+}
+function render(cat){
+grid.innerHTML='';
+data.forEach(function(d){
+if(cat!=='all'&&d.c!==cat)return;
+var card=document.createElement('div');card.className='card';
+var em=document.createElement('div');em.className='emoji';em.textContent=d.e;
+var w=document.createElement('div');w.className='word';w.textContent=d.w;
+var ipa=document.createElement('div');ipa.className='ipa';ipa.textContent=d.i;
+var tr=document.createElement('div');tr.className='trans';tr.textContent=d.t;
+var ex=document.createElement('div');ex.className='ex';ex.textContent=d.x;
+var btn=document.createElement('button');btn.textContent='🔊';
+btn.onclick=function(e){e.stopPropagation();speak(d.w,card);};
+card.onclick=function(){speak(d.w,card);};
+card.appendChild(em);card.appendChild(w);card.appendChild(ipa);card.appendChild(tr);card.appendChild(ex);card.appendChild(btn);
+grid.appendChild(card);
+});
+}
+document.getElementById('filters').addEventListener('click',function(e){
+var b=e.target;
+if(b.tagName!=='BUTTON')return;
+var cat=b.getAttribute('data-cat');
+document.querySelectorAll('#filters button').forEach(function(x){x.classList.remove('active');});
+b.classList.add('active');
+render(cat);
+});
+render('all');
+</script>
+</body>
+</html>

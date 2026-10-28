@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>I love English — словарик</title>
+<meta name="description" content="Словарик для повторения Module 1: school, subject, uniform, break, music, commands, shapes.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Verdana,sans-serif;background:#fffcf5;color:#3a2d1b;padding:18px}
+header{text-align:center;margin-bottom:14px}
+h1{font-size:26px;color:#b37d18}
+.sub{font-size:14px;color:#8a7a5a;margin-top:4px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:16px 0}
+.filters button{border:2px solid #d1a54a;background:#fff;color:#b37d18;border-radius:20px;padding:7px 14px;font-size:14px;cursor:pointer;font-weight:600}
+.filters button.on{background:#d1a54a;color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;max-width:1000px;margin:0 auto}
+.card{background:#fff;border:3px solid #e6d4b3;border-radius:14px;padding:14px 12px;position:relative;transition:.2s;box-shadow:0 3px 0 #f2e8d0}
+.card.speaking{border-color:#e8a846;background:#fffaf0;transform:translateY(-2px);box-shadow:0 0 15px rgba(232, 168, 70, 0.2)}
+.tag{position:absolute;top:-10px;left:14px;background:#d1a54a;color:#fff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;letter-spacing:1px}
+.emoji{font-size:34px;line-height:1;margin-top:4px}
+.en{font-size:19px;font-weight:700;color:#b37d18;margin-top:4px}
+.ipa{font-size:13px;color:#9a8a7a;margin-top:2px}
+.ru{font-size:14px;color:#4a3d30;margin-top:3px}
+.say{position:absolute;top:8px;right:8px;width:32px;height:32px;border-radius:50%;border:none;background:#d1a54a;color:#fff;font-size:15px;cursor:pointer}
+.say:hover{background:#b88c35}
+footer{text-align:center;font-size:13px;color:#8a7a5a;margin-top:22px}
+@media(max-width:480px){h1{font-size:21px}.grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px}.en{font-size:17px}.emoji{font-size:28px}}
+</style>
+</head>
+<body>
+<header>
+<h1>🏆 I love English!</h1>
+<p class="sub">Повторяем всё, что узнали</p>
+</header>
+<div class="filters">
+<button class="on" data-cat="all">Все</button>
+<button data-cat="school">Школа</button>
+<button data-cat="command">Команды</button>
+<button data-cat="phrase">Фразы</button>
+</div>
+<div class="grid" id="grid"></div>
+<footer>Spotlight 3 • Module 1 • Revision</footer>
+<script>
+var words=[
+{tag:"SCHOOL",emoji:"🏫",en:"primary school",ipa:"/ˈpraɪməri skuːl/",ru:"начальная школа",cat:"school"},
+{tag:"SCHOOL",emoji:"🧥",en:"uniform",ipa:"/ˈjuːnɪfɔːm/",ru:"школьная форма",cat:"school"},
+{tag:"SCHOOL",emoji:"📚",en:"subject",ipa:"/ˈsʌbdʒɪkt/",ru:"школьный предмет",cat:"school"},
+{tag:"SCHOOL",emoji:"👏",en:"break",ipa:"/breɪk/",ru:"перемена",cat:"school"},
+{tag:"SCHOOL",emoji:"🎵",en:"Music",ipa:"/ˈmjuːzɪk/",ru:"музыка",cat:"school"},
+{tag:"COMMAND",emoji:"🙌",en:"Clap your hands!",ipa:"/klæp jɔː hændz/",ru:"Хлопай в ладоши!",cat:"command"},
+{tag:"COMMAND",emoji:"🦶",en:"Stamp your feet!",ipa:"/stæmp jɔː fiːt/",ru:"Топай ногами!",cat:"command"},
+{tag:"COMMAND",emoji:"📖",en:"Open your book!",ipa:"/ˈəʊpən jɔː bʊk/",ru:"Открой книгу!",cat:"command"},
+{tag:"PHRASE",emoji:"❓",en:"What's this?",ipa:"/wɒts ðɪs/",ru:"Что это?",cat:"phrase"},
+{tag:"PHRASE",emoji:"❤️",en:"My favourite is…",ipa:"/maɪ ˈfeɪvərɪt ɪz/",ru:"Мой любимый…",cat:"phrase"},
+{tag:"PHRASE",emoji:"🙋",en:"I have got…",ipa:"/aɪ hæv ɡɒt/",ru:"У меня есть…",cat:"phrase"},
+{tag:"PHRASE",emoji:"✈️",en:"I like my school because…",ipa:"/aɪ laɪk maɪ skuːl bɪˈkɒz/",ru:"Мне нравится моя школа, потому что…",cat:"phrase"}
+];
+var grid=document.getElementById('grid');
+var current="all";
+function speak(text,card){
+if(window.speechSynthesis){window.speechSynthesis.cancel();}
+var u=new SpeechSynthesisUtterance(text);
+u.lang="en-GB";u.rate=0.85;
+var voices=window.speechSynthesis.getVoices();
+for(var i=0;i<voices.length;i++){if(voices[i].lang==="en-GB"){u.voice=voices[i];break;}}
+u.onstart=function(){card.classList.add('speaking');};
+u.onend=function(){card.classList.remove('speaking');};
+u.onerror=function(){card.classList.remove('speaking');};
+window.speechSynthesis.speak(u);
+}
+function render(){
+grid.innerHTML="";
+for(var i=0;i<words.length;i++){
+var w=words[i];
+if(current!=="all"&&w.cat!==current){continue;}
+var card=document.createElement('div');
+card.className="card";
+var tag=document.createElement('div');tag.className="tag";tag.textContent=w.tag;
+var btn=document.createElement('button');
+btn.className="say";
+btn.textContent="🔊";
+(function(word,el){
+btn.onclick=function(){speak(word.en,el);};
+})(w,card);
+var e=document.createElement('div');e.className="emoji";e.textContent=w.emoji;
+var en=document.createElement('div');en.className="en";en.textContent=w.en;
+var ipa=document.createElement('div');ipa.className="ipa";ipa.textContent=w.ipa;
+var ru=document.createElement('div');ru.className="ru";ru.textContent=w.ru;
+card.appendChild(tag);card.appendChild(btn);card.appendChild(e);card.appendChild(en);card.appendChild(ipa);card.appendChild(ru);
+grid.appendChild(card);
+}
+}
+var btns=document.querySelectorAll('.filters button');
+for(var j=0;j<btns.length;j++){
+btns[j].onclick=function(){
+for(var k=0;k<btns.length;k++){btns[k].classList.remove('on');}
+this.classList.add('on');
+current=this.getAttribute('data-cat');
+render();
+};
+}
+render();
+</script>
+</body>
+</html>

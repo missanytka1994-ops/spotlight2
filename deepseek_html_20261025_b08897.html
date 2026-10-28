@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Мини-игра по уроку Back together! Spotlight 4">
+<title>Квест · Back together!</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Roboto,sans-serif;background:linear-gradient(150deg,#f5eeff,#dcc9ff);min-height:100vh;display:flex;align-items:flex-start;justify-content:center;padding:1rem;color:#2d1b4e}
+.app{max-width:800px;width:100%;background:rgba(255,255,255,.85);backdrop-filter:blur(12px);border-radius:34px;box-shadow:0 24px 48px -18px #6b4eff;padding:1.4rem;border:2px solid #fff;position:relative;overflow:hidden}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-bottom:1rem}
+.bar h1{font-size:1.2rem;color:#2f1b5e}
+.stats{display:flex;gap:.7rem;font-weight:800;color:#3a236b;font-size:.9rem;background:#fff;padding:.4rem 1rem;border-radius:30px;box-shadow:0 4px 10px -6px #a88bff}
+.combo{color:#e07b00}
+.progress{height:14px;background:#e6dcff;border-radius:20px;overflow:hidden;margin-bottom:1rem}
+.fill{height:100%;width:0;background:linear-gradient(90deg,#8a6bff,#6b4eff);transition:.4s;border-radius:20px}
+.hero{font-size:2rem;margin-bottom:.3rem}
+.msg{background:#fff;border-radius:20px;padding:1rem 1.1rem;font-weight:600;color:#3a236b;margin-bottom:1rem;box-shadow:0 6px 14px -10px #a88bff;line-height:1.5}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.7rem}
+.opt{background:#fff;border:2px solid #e2d7ff;border-radius:18px;padding:.9rem .7rem;font-weight:700;font-size:1rem;color:#3a236b;cursor:pointer;font-family:inherit;transition:.15s;min-height:56px}
+.opt:hover{border-color:#6b4eff;background:#f1eaff;transform:translateY(-2px)}
+.opt.ok{background:#e3f7ea;border-color:#2e9e5b;color:#1d6b3c}
+.opt.bad{background:#fdeaea;border-color:#d64545;color:#a12a2a;animation:shake .4s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.pool{display:flex;flex-wrap:wrap;gap:.6rem;margin-bottom:1rem}
+.pool .tok{background:#fff;border:2px solid #d5c4ff;border-radius:30px;padding:.5rem 1rem;font-weight:700;cursor:pointer;font-family:inherit;color:#3a236b}
+.pool .tok.used{opacity:.3;pointer-events:none}
+.slots{display:flex;flex-direction:column;gap:.5rem;margin-bottom:1rem}
+.slot-row{display:flex;align-items:center;gap:.8rem;background:#faf7ff;border-radius:16px;padding:.5rem .8rem;border:1px solid #ece2ff;flex-wrap:wrap}
+.slot-label{font-weight:700;color:#6b4ab3;min-width:80px;font-size:.95rem}
+.slot{flex:1;min-height:50px;min-width:120px;border:2px dashed #d5c4ff;border-radius:14px;display:flex;align-items:center;gap:6px;padding:4px 8px;flex-wrap:wrap;background:#fff}
+.slot.filled{border-style:solid;border-color:#b6a0f0;background:#f7f2ff}
+.match{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+.match button{background:#fff;border:2px solid #e2d7ff;border-radius:16px;padding:.8rem .6rem;font-weight:700;font-family:inherit;cursor:pointer;color:#3a236b;font-size:.95rem}
+.match button.sel{border-color:#6b4eff;background:#efe7ff}
+.match button.done{background:#e3f7ea;border-color:#2e9e5b;color:#1d6b3c;cursor:default}
+.match button.shake{animation:shake .4s}
+.actions{display:flex;gap:.7rem;flex-wrap:wrap;margin-top:.6rem}
+.btn{border:none;border-radius:40px;font-weight:800;cursor:pointer;font-family:inherit;padding:.75rem 1.6rem;font-size:1rem}
+.btn.prim{background:#6b4eff;color:#fff;box-shadow:0 8px 16px -8px #6b4eff}
+.btn.prim:hover{background:#5636d6}
+.btn.ghost{background:#efe7ff;color:#4a2d8c}
+.final{text-align:center;padding:1rem}
+.final .big{font-size:3.5rem}
+.final h2{color:#2f1b5e;margin:.5rem 0}
+.final .stars{color:#f5b301;font-size:2rem;letter-spacing:4px;margin:.6rem 0}
+.wordlist{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;margin:.8rem 0}
+.wordlist button{background:#fff;border:2px solid #d5c4ff;border-radius:30px;padding:.4rem .9rem;font-weight:700;cursor:pointer;font-family:inherit;color:#3a236b}
+.wordlist button:hover{border-color:#6b4eff}
+.confetti{position:absolute;top:-10px;font-size:1.4rem;animation:fall 2.4s linear forwards;pointer-events:none}
+@keyframes fall{to{transform:translateY(750px) rotate(360deg);opacity:0}}
+@media(max-width:560px){.match{grid-template-columns:1fr}.app{padding:1rem}.bar h1{font-size:1rem}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+<div class="bar">
+<h1>🐵 Back together!</h1>
+<div class="stats"><span>⭐ <span id="score">0</span></span><span class="combo">🔥 <span id="combo">0</span></span></div>
+</div>
+<div class="progress"><div class="fill" id="fill"></div></div>
+<div id="screen"></div>
+</div>
+<script>
+var app=document.getElementById('app');
+var screenEl=document.getElementById('screen');
+var scoreEl=document.getElementById('score');
+var comboEl=document.getElementById('combo');
+var fillEl=document.getElementById('fill');
+var score=0,combo=0,step=0,total=21;
+var voices=[];
+if(window.speechSynthesis){window.speechSynthesis.onvoiceschanged=function(){voices=window.speechSynthesis.getVoices();};voices=window.speechSynthesis.getVoices();}
+function speak(t,r){if(!window.speechSynthesis)return;window.speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang='en-GB';u.rate=r||0.85;var en=voices.filter(function(v){return v.lang==='en-GB';})[0]||voices.filter(function(v){return v.lang.indexOf('en')===0;})[0];if(en)u.voice=en;window.speechSynthesis.speak(u);}
+function ding(){try{var c=new(window.AudioContext||window.webkitAudioContext)();var o=c.createOscillator();var g=c.createGain();o.connect(g);g.connect(c.destination);o.type='sine';o.frequency.value=880;g.gain.setValueAtTime(.15,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.3);o.start();o.stop(c.currentTime+.3);}catch(e){}}
+function upd(){scoreEl.textContent=score;comboEl.textContent=combo;fillEl.style.width=(step/total*100)+'%';}
+function confetti(){for(var i=0;i<16;i++){var d=document.createElement('div');d.className='confetti';d.textContent=['🎉','⭐','✨','🎊','💜','🐵'][i%6];d.style.left=(Math.random()*90)+'%';d.style.animationDelay=(Math.random()*0.4)+'s';app.appendChild(d);setTimeout(function(x){return function(){x.remove();};}(d),2800);}}
+function win(el){if(el){el.classList.add('ok');}combo++;if(combo>=3)score+=3;else score+=2;ding();upd();confetti();}
+function lose(el,correct){if(el){el.classList.add('bad');}combo=0;upd();setTimeout(function(){speak('Try again!',1);},250);if(correct){setTimeout(function(){if(correct.parentNode)correct.classList.add('ok');},700);}}
+function nextStep(){step++;upd();if(step>=total){finalScreen();return;}setTimeout(renderStep,250);}
+function finalScreen(){fillEl.style.width='100%';var stars='★★★☆☆';if(score>=40)stars='★★★★★';else if(score>=30)stars='★★★★☆';else if(score>=20)stars='★★★☆☆';var html='<div class="final"><div class="big">🎉</div><h2>Отлично! Ты справился!</h2><div class="stars">'+stars+'</div><p style="color:#6b52a8;font-weight:600">Очки: <b>'+score+'</b></p><p style="margin:.6rem 0 0.8rem;color:#6b52a8">Скажи вслух:</p><div class="wordlist" id="wl"></div><div class="actions" style="justify-content:center;margin-top:.6rem"><button class="btn prim" id="again">Пройти ещё раз</button></div></div>';screenEl.innerHTML=html;var wl=document.getElementById('wl');var words=['join','hope','feel','remember','Nice to see you!','Nice to see you too!'];words.forEach(function(w){var b=document.createElement('button');b.textContent=w+' 🔊';b.onclick=function(){speak(w,0.85);};wl.appendChild(b);});speak('Well done!',0.9);confetti();setTimeout(confetti,500);document.getElementById('again').onclick=function(){score=0;combo=0;step=0;upd();renderStep();};}
+function renderStep(){
+var s=step;
+if(s===0){screenEl.innerHTML='<div class="hero">🐵</div><div class="msg">Привет! Я Чаклз. Ларри и Лулу вернулись, и мы приготовили для тебя 20 заданий по песне. За правильные ответы — очки. Готов? Погнали!</div><div class="actions"><button class="btn prim" id="go">Начать</button></div>';document.getElementById('go').onclick=function(){speak('Let us start!',0.9);nextStep();};return;}
+if(s===1){screenEl.innerHTML='<div class="hero">🤝</div><div class="msg">Что значит слово <b>join</b>?</div><div class="opts" id="o"></div>';var o=document.getElementById('o');[['присоединяться',1],['помнить',0],['надеяться',0],['чувствовать',0]].forEach(function(a){var b=document.createElement('button');b.className='opt';b.textContent=a[0];b.onclick=function(){if(a[1]){win(b);speak('join',0.85);nextStep();}else{lose(b);}};o.appendChild(b);});return;}
+if(s===2){screenEl.innerHTML='<div class="hero">🌟</div><div class="msg">Что значит слово <b>hope</b>?</div><div class="opts" id="o"></div>';var o=document.getElementById('o');[['чувствовать',0],['надеяться',1],['помнить',0],['присоединяться',0]].forEach(function(a){var b=document.createElement('button');b.className='opt';b.textContent=a[0];b.onclick=function(){if(a[1]){win(b);speak('hope',0.85);nextStep();}else{lose(b);}};o.appendChild(b);});return;}
+if(s===3){screenEl.innerHTML='<div class="hero">💗</div><div class="msg">Что значит слово <b>feel</b>?</div><div class="opts" id="o"></div>';var o=document.getElementById('o');[['помнить',0],['присоединяться',0],['чувствовать',1],['надеяться',0]].forEach(function(a){var b=document.createElement('button');b.className='opt';b.textContent=a[0];b.onclick=function(){if(a[1]){win(b);speak('feel',0.85);nextStep();}else{lose(b);}};o.appendChild(b);});return;}
+if(s===4){screenEl.innerHTML='<div class="hero">🧠</div><div class="msg">Что значит слово <b>remember</b>?</div><div class="opts" id="o"></div>';var o=document.getElementById('o');[['помнить',1],['чувствовать',0],['надеяться',0],['присоединяться',0]].forEach(function(a){var b=document.createElement('button');b.className='opt';b.textContent=a[0];b.onclick=function(){if(a[1]){win(b);speak('remember',0.85);nextStep();}else{lose(b);}};o.appendChild(b);});return;}
+if(s===5){screenEl.innerHTML='<div class="hero">💬</div><div class="msg">Как переводится <b>Nice to see you!</b>?</div><div class="opts" id="o"></div>';var o=document.getElementById('o');[['Рад тебя видеть!',1],['До свидания!',0],['Как дела?',0],['Спокойной ночи!',0]].forEach(function(a){var b=document.createElement('button');b.className='opt';b.textContent=a[0];b.onclick=function(){if(a[1]){win(b);speak('Nice to see you!',0.85);nextStep();}else{lose(b);}};o.appendChild(b);});return;}
+if(s===6){screenEl.innerHTML='<div class="hero">🎵</div><div class="msg">Вставь слово: <b>We\'re happy you can ___ us!</b></div><div class="opts" id="o"></div>';var o=document.getElementById('o');[['join',1],['hope',0],['feel',0]].forEach(function(a){var b=document.createElement('button');b.className='opt';b.textContent=a[0];b.onclick=function(){if(a[1]){win(b);speak('We are happy you can join us!',0.85);nextStep();}else{lose(b);}};o.appendChild(b);});return;}
+if(s===7){screenEl.innerHTML='<div class="hero">🎵</div><div class="msg">Вставь слово: <b>We hope you ___ the same!</b></div><div class="opts" id="o"></div>';var o=document.getElementById('o');[['feel',1],['join',0],['remember',0]].forEach(function(a){var b=document.createElement('button');b.className='opt';b.textContent=a[0];b.onclick=function(){if(a[1]){win(b);speak('We hope you feel the same!',0.85);nextStep();}else{lose(b);}};o.appendChild(b);});return;}
+if(s===8){screenEl.innerHTML='<div class="hero">🎵</div><div class="msg">Вставь слово: <b>___ Larry and Lulu?</b></div><div class="opts" id="o"></div>';var o=document.getElementById('o');[['Remember',1],['Hope',0],['Feel',0]].forEach(function(a){var b=document.createElement('button');b.className='opt';b.textContent=a[0];b.onclick=function(){if(a[1]){win(b);speak('Remember Larry and Lulu?',0.85);nextStep();}else{lose(b);}};o.appendChild(b);});return;}
+if(s===9){screenEl.innerHTML='<div class="hero">📝</div><div class="msg">Впиши слово: <b>We ___ happy you can join us!</b></div><div class="opts" id="o"></div>';var o=document.getElementById('o');[['are',1],['is',0],['am',0]].forEach(function(a){var b=document.createElement('button');b.className='opt';b.textContent=a[0];b.onclick=function(){if(a[1]){win(b);speak('We are happy you can join us!',0.85);nextStep();}else{lose(b);}};o.appendChild(b);});return;}
+if(s===10){screenEl.innerHTML='<div class="hero">🃏</div><div class="msg">Кто упоминается в строчке <b>And do you remember ___?</b></div><div class="opts" id="o"></div>';var o=document.getElementById('o');[['Chuckles',1],['Maya',0],['Paco',0]].forEach(function(a){var b=document.createElement('button');b.className='opt';b.textContent=a[0];b.onclick=function(){if(a[1]){win(b);speak('And do you remember Chuckles?',0.85);nextStep();}else{lose(b);}};o.appendChild(b);});return;}
+if(s===11){screenEl.innerHTML='<div class="hero">🔠</div><div class="msg">Собери слово: <b>i o j n</b></div><div class="opts" id="o"></div>';var o=document.getElementById('o');[['join',1],['hope',0],['feel',0]].forEach(function(a){var b=document.createElement('button');b.className='opt';b.textContent=a[0];b.onclick=function(){if(a[1]){win(b);speak('join',0.85);nextStep();}else{lose(b);}};o.appendChild(b);});return;}
+if(s===12){screenEl.innerHTML='<div class="hero">🔠</div><div class="msg">Собери слово: <b>e h o p</b></div><div class="opts" id="o"></div>';var o=document.getElementById('o');[['hope',1],['join',0],['feel',0]].forEach(function(a){var b=document.createElement('button');b.className='opt';b.textContent=a[0];b.onclick=function(){if(a[1]){win(b);speak('hope',0.85);nextStep();}else{lose(b);}};o.appendChild(b);});return;}
+if(s===13){screenEl.innerHTML='<div class="hero">🔠</div><div class="msg">Собери слово: <b>e l e f</b></div><div class="opts" id="o"></div>';var o=document.getElementById('o');[['feel',1],['join',0],['hope',0]].forEach(function(a){var b=document.createElement('button');b.className='opt';b.textContent=a[0];b.onclick=function(){if(a[1]){win(b);speak('feel',0.85);nextStep();}else{lose(b);}};o.appendChild(b);});return;}
+if(s===14){screenEl.innerHTML='<div class="hero">🔠</div><div class="msg">Собери слово: <b>m e r e b m e r</b></div><div class="opts" id="o"></div>';var o=document.getElementById('o');[['remember',1],['join',0],['hope',0]].forEach(function(a){var b=document.createElement('button');b.className='opt';b.textContent=a[0];b.onclick=function(){if(a[1]){win(b);speak('remember',0.85);nextStep();}else{lose(b);}};o.appendChild(b);});return;}
+if(s===15){screenEl.innerHTML='<div class="hero">💬</div><div class="msg">Как ответить на <b>Nice to see you!</b>?</div><div class="opts" id="o"></div>';var o=document.getElementById('o');[['Nice to see you too!',1],['I feel happy.',0],['Remember this day!',0]].forEach(function(a){var b=document.createElement('button');b.className='opt';b.textContent=a[0];b.onclick=function(){if(a[1]){win(b);speak('Nice to see you too!',0.85);nextStep();}else{lose(b);}};o.appendChild(b);});return;}
+if(s===16){screenEl.innerHTML='<div class="hero">🔍</div><div class="msg">Найди ошибку: <b>We is happy you can join us!</b></div><div class="opts" id="o"></div>';var o=document.getElementById('o');[['is → are',1],['happy → happi',0],['join → joyn',0]].forEach(function(a){var b=document.createElement('button');b.className='opt';b.textContent=a[0];b.onclick=function(){if(a[1]){win(b);speak('We are happy you can join us!',0.85);nextStep();}else{lose(b);}};o.appendChild(b);});return;}
+if(s===17){screenEl.innerHTML='<div class="hero">🔍</div><div class="msg">Найди ошибку: <b>We hope you feels the same!</b></div><div class="opts" id="o"></div>';var o=document.getElementById('o');[['feels → feel',1],['hope → hop',0],['same → sam',0]].forEach(function(a){var b=document.createElement('button');b.className='opt';b.textContent=a[0];b.onclick=function(){if(a[1]){win(b);speak('We hope you feel the same!',0.85);nextStep();}else{lose(b);}};o.appendChild(b);});return;}
+if(s===18){screenEl.innerHTML='<div class="hero">🏷️</div><div class="msg">Разложи слова по группам: <b>действие</b> и <b>чувство</b>.</div><div class="pool" id="pool"></div><div class="slots" id="slots"></div><div class="actions"><button class="btn prim" id="checkSort">Проверить</button></div>';var pool=document.getElementById('pool');var slots=document.getElementById('slots');var tokens=[{t:'join',b:'action'},{t:'remember',b:'action'},{t:'hope',b:'feeling'},{t:'feel',b:'feeling'}];tokens.sort(function(){return Math.random()-0.5;});tokens.forEach(function(tk){var b=document.createElement('button');b.className='tok';b.textContent=tk.t;b.dataset.bucket=tk.b;b.dataset.placed='0';b.onclick=function(){if(b.dataset.placed==='1')return;var slot=document.querySelector('.slot[data-bucket="'+tk.b+'"]');if(!slot)return;if(slot.querySelector('.tok'))return;slot.appendChild(b);b.classList.add('used');slot.classList.add('filled');b.dataset.placed='1';};pool.appendChild(b);});[{id:'action',label:'Действие'},{id:'feeling',label:'Чувство'}].forEach(function(g){var row=document.createElement('div');row.className='slot-row';var lb=document.createElement('div');lb.className='slot-label';lb.textContent=g.label;var sl=document.createElement('div');sl.className='slot';sl.dataset.bucket=g.id;row.appendChild(lb);row.appendChild(sl);slots.appendChild(row);});document.getElementById('checkSort').onclick=function(){var ok=true;document.querySelectorAll('.slot .tok').forEach(function(tk){var slot=tk.parentNode;if(slot.dataset.bucket!==tk.dataset.bucket)ok=false;});if(document.querySelectorAll('.slot .tok').length<4)ok=false;var btns=document.querySelectorAll('.tok');btns.forEach(function(b){b.style.pointerEvents='none';});this.disabled=true;if(ok){win(null);speak('Well done!',0.9);setTimeout(nextStep,600);}else{lose(null,null);setTimeout(function(){document.querySelectorAll('.slot .tok').forEach(function(tk){if(tk.parentNode.dataset.bucket!==tk.dataset.bucket){tk.parentNode.removeChild(tk);var poolEl=document.getElementById('pool');tk.classList.remove('used');tk.dataset.placed='0';poolEl.appendChild(tk);}});document.getElementById('checkSort').disabled=false;},700);}};return;}
+if(s===19){screenEl.innerHTML='<div class="hero">🧲</div><div class="msg">Соедини слово и перевод.</div><div class="match" id="match"></div>';var match=document.getElementById('match');var left=['join','hope','feel','remember'];var right=['надеяться','помнить','присоединяться','чувствовать'];right.sort(function(){return Math.random()-0.5;});var selL=null,selR=null,matched=0;function clearSel(){if(selL)selL.classList.remove('sel');if(selR)selR.classList.remove('sel');selL=null;selR=null;}function tryMatch(){if(!selL||!selR)return;var l=selL.textContent,r=selR.textContent;var ok=(l==='join'&&r==='присоединяться')||(l==='hope'&&r==='надеяться')||(l==='feel'&&r==='чувствовать')||(l==='remember'&&r==='помнить');if(ok){selL.classList.add('done');selR.classList.add('done');selL.classList.remove('sel');selR.classList.remove('sel');matched++;if(matched===4){win(null);speak('Well done!',0.9);setTimeout(nextStep,700);}selL=null;selR=null;}else{selL.classList.add('shake');selR.classList.add('shake');setTimeout(function(){if(selL)selL.classList.remove('shake');if(selR)selR.classList.remove('shake');},400);clearSel();}}left.forEach(function(t){var b=document.createElement('button');b.textContent=t;b.onclick=function(){if(b.classList.contains('done'))return;if(selL===b){b.classList.remove('sel');selL=null;return;}if(selL)selL.classList.remove('sel');selL=b;b.classList.add('sel');tryMatch();};match.appendChild(b);});right.forEach(function(t){var b=document.createElement('button');b.textContent=t;b.onclick=function(){if(b.classList.contains('done'))return;if(selR===b){b.classList.remove('sel');selR=null;return;}if(selR)selR.classList.remove('sel');selR=b;b.classList.add('sel');tryMatch();};match.appendChild(b);});return;}
+if(s===20){screenEl.innerHTML='<div class="hero">🏆</div><div class="msg">Финальный вопрос: <b>What do you say when you meet a friend?</b></div><div class="opts" id="o"></div>';var o=document.getElementById('o');[['Nice to see you!',1],['I feel happy.',0],['Remember this day!',0]].forEach(function(a){var b=document.createElement('button');b.className='opt';b.textContent=a[0];b.onclick=function(){if(a[1]){win(b);speak('Nice to see you!',0.85);nextStep();}else{lose(b);}};o.appendChild(b);});return;}
+}
+renderStep();
+</script>
+</body>
+</html>

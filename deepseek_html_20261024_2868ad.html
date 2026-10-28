@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>School again! — словарик</title>
+<meta name="description" content="Словарик урока School again!: school, school bag, pen, pencil, rubber, ruler, book, pencil case, What's this?, It's a…, my, your.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Verdana,sans-serif;background:#f5f0e6;color:#2e2a1f;padding:18px}
+header{text-align:center;margin-bottom:14px}
+h1{font-size:26px;color:#7a5a1e}
+.sub{font-size:14px;color:#8a7a5a;margin-top:4px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:16px 0}
+.filters button{border:2px solid #b8934a;background:#fff;color:#7a5a1e;border-radius:20px;padding:7px 14px;font-size:14px;cursor:pointer;font-weight:600}
+.filters button.on{background:#b8934a;color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;max-width:1000px;margin:0 auto}
+.card{background:#fffdf8;border:3px solid #e0cfa8;border-radius:14px;padding:14px 12px;position:relative;transition:.2s;box-shadow:0 3px 0 #f0e6d0}
+.card.speaking{border-color:#e07a3f;background:#fff4e8;transform:translateY(-2px)}
+.tag{position:absolute;top:-10px;left:14px;background:#b8934a;color:#fff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;letter-spacing:1px}
+.emoji{font-size:34px;line-height:1;margin-top:4px}
+.en{font-size:19px;font-weight:700;color:#7a5a1e;margin-top:4px}
+.ipa{font-size:13px;color:#9a8a6a;margin-top:2px}
+.ru{font-size:14px;color:#3d3626;margin-top:3px}
+.say{position:absolute;top:8px;right:8px;width:32px;height:32px;border-radius:50%;border:none;background:#b8934a;color:#fff;font-size:15px;cursor:pointer}
+.say:hover{background:#9a7838}
+footer{text-align:center;font-size:13px;color:#8a7a5a;margin-top:22px}
+@media(max-width:480px){h1{font-size:21px}.grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px}.en{font-size:17px}.emoji{font-size:28px}}
+</style>
+</head>
+<body>
+<header>
+<h1>🎒 School again!</h1>
+<p class="sub">Школьные принадлежности: слушай и повторяй</p>
+</header>
+<div class="filters">
+<button class="on" data-cat="all">Все</button>
+<button data-cat="thing">Предметы</button>
+<button data-cat="phrase">Фразы</button>
+<button data-cat="owner">Мой/твой</button>
+</div>
+<div class="grid" id="grid"></div>
+<footer>Spotlight 3 • Module 1 • Lesson 1a</footer>
+<script>
+var words=[
+{tag:"THING",emoji:"🏫",en:"school",ipa:"/skuːl/",ru:"школа",cat:"thing"},
+{tag:"THING",emoji:"🎒",en:"school bag",ipa:"/skuːl bæɡ/",ru:"портфель",cat:"thing"},
+{tag:"THING",emoji:"🖊",en:"pen",ipa:"/pen/",ru:"ручка",cat:"thing"},
+{tag:"THING",emoji:"✏️",en:"pencil",ipa:"/ˈpensl/",ru:"карандаш",cat:"thing"},
+{tag:"THING",emoji:"🧽",en:"rubber",ipa:"/ˈrʌbə/",ru:"ластик",cat:"thing"},
+{tag:"THING",emoji:"📏",en:"ruler",ipa:"/ˈruːlə/",ru:"линейка",cat:"thing"},
+{tag:"THING",emoji:"📖",en:"book",ipa:"/bʊk/",ru:"книга",cat:"thing"},
+{tag:"THING",emoji:"🗂",en:"pencil case",ipa:"/ˈpensl keɪs/",ru:"пенал",cat:"thing"},
+{tag:"PHRASE",emoji:"❓",en:"What's this?",ipa:"/wɒts ðɪs/",ru:"Что это?",cat:"phrase"},
+{tag:"PHRASE",emoji:"👉",en:"It's a…",ipa:"/ɪts ə/",ru:"Это…",cat:"phrase"},
+{tag:"PHRASE",emoji:"🙋",en:"Here you are!",ipa:"/hɪə juː ɑː/",ru:"Вот, пожалуйста!",cat:"phrase"},
+{tag:"PHRASE",emoji:"🙏",en:"I want a pencil, please",ipa:"/aɪ wɒnt ə ˈpensl pliːz/",ru:"Я хочу карандаш, пожалуйста",cat:"phrase"},
+{tag:"OWNER",emoji:"🙋",en:"my",ipa:"/maɪ/",ru:"мой",cat:"owner"},
+{tag:"OWNER",emoji:"👉",en:"your",ipa:"/jɔː/",ru:"твой",cat:"owner"},
+{tag:"OWNER",emoji:"✋",en:"My pencil",ipa:"/maɪ ˈpensl/",ru:"Мой карандаш",cat:"owner"},
+{tag:"OWNER",emoji:"👈",en:"Your pencil",ipa:"/jɔː ˈpensl/",ru:"Твой карандаш",cat:"owner"},
+{tag:"PHRASE",emoji:"🎒",en:"What's in your school bag?",ipa:"/wɒts ɪn jɔː skuːl bæɡ/",ru:"Что в твоём портфеле?",cat:"phrase"}
+];
+var grid=document.getElementById('grid');
+var current="all";
+function speak(text,card){
+if(window.speechSynthesis){window.speechSynthesis.cancel();}
+var u=new SpeechSynthesisUtterance(text);
+u.lang="en-GB";u.rate=0.85;
+var voices=window.speechSynthesis.getVoices();
+for(var i=0;i<voices.length;i++){if(voices[i].lang==="en-GB"){u.voice=voices[i];break;}}
+u.onstart=function(){card.classList.add('speaking');};
+u.onend=function(){card.classList.remove('speaking');};
+u.onerror=function(){card.classList.remove('speaking');};
+window.speechSynthesis.speak(u);
+}
+function render(){
+grid.innerHTML="";
+for(var i=0;i<words.length;i++){
+var w=words[i];
+if(current!=="all"&&w.cat!==current){continue;}
+var card=document.createElement('div');
+card.className="card";
+var tag=document.createElement('div');tag.className="tag";tag.textContent=w.tag;
+var btn=document.createElement('button');
+btn.className="say";
+btn.textContent="🔊";
+(function(word,el){
+btn.onclick=function(){speak(word.en,el);};
+})(w,card);
+var e=document.createElement('div');e.className="emoji";e.textContent=w.emoji;
+var en=document.createElement('div');en.className="en";en.textContent=w.en;
+var ipa=document.createElement('div');ipa.className="ipa";ipa.textContent=w.ipa;
+var ru=document.createElement('div');ru.className="ru";ru.textContent=w.ru;
+card.appendChild(tag);card.appendChild(btn);card.appendChild(e);card.appendChild(en);card.appendChild(ipa);card.appendChild(ru);
+grid.appendChild(card);
+}
+}
+var btns=document.querySelectorAll('.filters button');
+for(var j=0;j<btns.length;j++){
+btns[j].onclick=function(){
+for(var k=0;k<btns.length;k++){btns[k].classList.remove('on');}
+this.classList.add('on');
+current=this.getAttribute('data-cat');
+render();
+};
+}
+render();
+</script>
+</body>
+</html>

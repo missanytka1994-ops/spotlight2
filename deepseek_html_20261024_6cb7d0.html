@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Welcome back! — словарик</title>
+<meta name="description" content="Словарик урока Welcome back!: red, blue, yellow, green, orange, purple, pink, Welcome back!, Nice to see you!, again, everyone, today, think.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Verdana,sans-serif;background:#f3f0fa;color:#2a2438;padding:18px}
+header{text-align:center;margin-bottom:14px}
+h1{font-size:26px;color:#5b3a8e}
+.sub{font-size:14px;color:#6b5a80;margin-top:4px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:16px 0}
+.filters button{border:2px solid #8e6bbf;background:#fff;color:#5b3a8e;border-radius:20px;padding:7px 14px;font-size:14px;cursor:pointer;font-weight:600}
+.filters button.on{background:#8e6bbf;color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;max-width:1000px;margin:0 auto}
+.card{background:#fff;border:3px solid #cdb8e8;border-radius:14px;padding:12px;position:relative;transition:.2s;box-shadow:0 3px 0 #e0d4f2}
+.card.speaking{border-color:#e07a3f;background:#fff4e8;transform:translateY(-2px)}
+.emoji{font-size:34px;line-height:1}
+.en{font-size:19px;font-weight:700;color:#5b3a8e;margin-top:4px}
+.ipa{font-size:13px;color:#8a7a9a;margin-top:2px}
+.ru{font-size:14px;color:#3d3350;margin-top:3px}
+.say{position:absolute;top:8px;right:8px;width:32px;height:32px;border-radius:50%;border:none;background:#8e6bbf;color:#fff;font-size:15px;cursor:pointer}
+.say:hover{background:#6f4d9c}
+footer{text-align:center;font-size:13px;color:#7a6a8a;margin-top:22px}
+@media(max-width:480px){h1{font-size:21px}.grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px}.en{font-size:17px}.emoji{font-size:28px}}
+</style>
+</head>
+<body>
+<header>
+<h1>🎨 Welcome back!</h1>
+<p class="sub">Цвета и приветствия: слушай и повторяй</p>
+</header>
+<div class="filters">
+<button class="on" data-cat="all">Все</button>
+<button data-cat="colour">Цвета</button>
+<button data-cat="greet">Приветствия</button>
+<button data-cat="word">Слова</button>
+</div>
+<div class="grid" id="grid"></div>
+<footer>Spotlight 3 • Starter • Welcome back!</footer>
+<script>
+var words=[
+{emoji:"🔴",en:"red",ipa:"/red/",ru:"красный",cat:"colour"},
+{emoji:"🔵",en:"blue",ipa:"/bluː/",ru:"синий",cat:"colour"},
+{emoji:"🟡",en:"yellow",ipa:"/ˈjeləʊ/",ru:"жёлтый",cat:"colour"},
+{emoji:"🟢",en:"green",ipa:"/ɡriːn/",ru:"зелёный",cat:"colour"},
+{emoji:"🟠",en:"orange",ipa:"/ˈɒrɪndʒ/",ru:"оранжевый",cat:"colour"},
+{emoji:"🟣",en:"purple",ipa:"/ˈpɜːpl/",ru:"фиолетовый",cat:"colour"},
+{emoji:"🌸",en:"pink",ipa:"/pɪŋk/",ru:"розовый",cat:"colour"},
+{emoji:"👋",en:"Welcome back!",ipa:"/ˈwelkəm bæk/",ru:"С возвращением!",cat:"greet"},
+{emoji:"🙂",en:"Nice to see you!",ipa:"/naɪs tuː siː juː/",ru:"Рад тебя видеть!",cat:"greet"},
+{emoji:"🔄",en:"again",ipa:"/əˈɡen/",ru:"снова",cat:"word"},
+{emoji:"🙌",en:"everyone",ipa:"/ˈevriwʌn/",ru:"все",cat:"word"},
+{emoji:"📅",en:"today",ipa:"/təˈdeɪ/",ru:"сегодня",cat:"word"},
+{emoji:"🤔",en:"think",ipa:"/θɪŋk/",ru:"думать",cat:"word"},
+{emoji:"❓",en:"What's your name?",ipa:"/wɒts jɔː neɪm/",ru:"Как тебя зовут?",cat:"greet"},
+{emoji:"🙋",en:"My name is…",ipa:"/maɪ neɪm ɪz/",ru:"Меня зовут…",cat:"greet"},
+{emoji:"👋",en:"Hello!",ipa:"/həˈləʊ/",ru:"Привет!",cat:"greet"},
+{emoji:"🚪",en:"Goodbye!",ipa:"/ˌɡʊdˈbaɪ/",ru:"Пока!",cat:"greet"},
+{emoji:"🎨",en:"What's red?",ipa:"/wɒts red/",ru:"Что красное?",cat:"word"}
+];
+var grid=document.getElementById('grid');
+var current="all";
+function speak(text,card){
+if(window.speechSynthesis){window.speechSynthesis.cancel();}
+var u=new SpeechSynthesisUtterance(text);
+u.lang="en-GB";u.rate=0.85;
+var voices=window.speechSynthesis.getVoices();
+for(var i=0;i<voices.length;i++){if(voices[i].lang==="en-GB"){u.voice=voices[i];break;}}
+u.onstart=function(){card.classList.add('speaking');};
+u.onend=function(){card.classList.remove('speaking');};
+u.onerror=function(){card.classList.remove('speaking');};
+window.speechSynthesis.speak(u);
+}
+function render(){
+grid.innerHTML="";
+for(var i=0;i<words.length;i++){
+var w=words[i];
+if(current!=="all"&&w.cat!==current){continue;}
+var card=document.createElement('div');
+card.className="card";
+var btn=document.createElement('button');
+btn.className="say";
+btn.textContent="🔊";
+(function(word,el){
+btn.onclick=function(){speak(word.en,el);};
+})(w,card);
+var e=document.createElement('div');e.className="emoji";e.textContent=w.emoji;
+var en=document.createElement('div');en.className="en";en.textContent=w.en;
+var ipa=document.createElement('div');ipa.className="ipa";ipa.textContent=w.ipa;
+var ru=document.createElement('div');ru.className="ru";ru.textContent=w.ru;
+card.appendChild(btn);card.appendChild(e);card.appendChild(en);card.appendChild(ipa);card.appendChild(ru);
+grid.appendChild(card);
+}
+}
+var btns=document.querySelectorAll('.filters button');
+for(var j=0;j<btns.length;j++){
+btns[j].onclick=function(){
+for(var k=0;k<btns.length;k++){btns[k].classList.remove('on');}
+this.classList.add('on');
+current=this.getAttribute('data-cat');
+render();
+};
+}
+render();
+</script>
+</body>
+</html>

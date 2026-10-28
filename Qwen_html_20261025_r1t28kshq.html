@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Волшебный компас Златовласки</title>
+<style>
+* { box-sizing: border-box; }
+body { font-family: 'Comic Sans MS', cursive, sans-serif; background: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 100%); margin: 0; padding: 20px; text-align: center; min-height: 100vh; }
+h1 { color: #e65100; font-size: 32px; margin-bottom: 10px; text-shadow: 2px 2px 0 #ffb74d; }
+h2 { color: #bf360c; }
+#game-container { max-width: 700px; margin: 0 auto; background: white; padding: 30px; border-radius: 25px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); border: 4px solid #ffb74d; }
+#progress-bar { width: 100%; height: 20px; background: #ffe0b2; border-radius: 10px; overflow: hidden; margin-bottom: 15px; }
+#progress-fill { height: 100%; background: linear-gradient(90deg, #ff9800, #f57c00); width: 0%; transition: width 0.5s; }
+#score { font-size: 22px; color: #2e7d32; margin-bottom: 15px; font-weight: bold; }
+#step-info { font-size: 16px; color: #757575; margin-bottom: 10px; }
+#question { font-size: 24px; margin-bottom: 25px; min-height: 70px; color: #3e2723; line-height: 1.4; }
+.options { display: flex; flex-direction: column; gap: 12px; margin-bottom: 15px; }
+.option-btn { background: linear-gradient(135deg, #ffb74d, #ffa726); border: 3px solid #f57c00; padding: 15px 20px; font-size: 20px; border-radius: 15px; cursor: pointer; transition: all 0.2s; font-family: inherit; color: #3e2723; font-weight: bold; }
+.option-btn:hover { transform: scale(1.03); background: linear-gradient(135deg, #ffa726, #ff9800); }
+.option-btn:active { transform: scale(0.97); }
+.input-field { padding: 12px; font-size: 20px; border: 3px solid #ffb74d; border-radius: 12px; width: 80%; margin-bottom: 15px; font-family: inherit; text-align: center; }
+.submit-btn { background: linear-gradient(135deg, #66bb6a, #43a047); color: white; border: 3px solid #2e7d32; padding: 15px 35px; font-size: 20px; border-radius: 15px; cursor: pointer; font-family: inherit; font-weight: bold; }
+.submit-btn:hover { background: linear-gradient(135deg, #43a047, #388e3c); }
+.feedback { margin-top: 20px; font-size: 22px; font-weight: bold; min-height: 35px; }
+.correct { color: #2e7d32; }
+.wrong { color: #c62828; animation: shake 0.5s; }
+@keyframes shake { 0% { transform: translateX(0); } 25% { transform: translateX(-10px); } 50% { transform: translateX(10px); } 75% { transform: translateX(-10px); } 100% { transform: translateX(0); } }
+@keyframes confetti-fall { 0% { transform: translateY(-100px) rotate(0deg); opacity: 1; } 100% { transform: translateY(100vh) rotate(720deg); opacity: 0; } }
+.confetti { position: fixed; width: 12px; height: 12px; top: -20px; animation: confetti-fall 3s linear forwards; z-index: 1000; pointer-events: none; }
+#final-screen { display: none; }
+#word-list { text-align: left; display: inline-block; margin-top: 20px; background: #fff8e1; padding: 20px; border-radius: 15px; border: 3px dashed #ffb74d; }
+.word-item { font-size: 22px; margin: 12px 0; cursor: pointer; padding: 8px 15px; border-radius: 10px; transition: background 0.2s; }
+.word-item:hover { background: #ffe0b2; color: #e65100; }
+.word-builder { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 15px 0; min-height: 60px; padding: 15px; background: #fff8e1; border-radius: 12px; border: 2px dashed #ffb74d; }
+.word-chip { background: #ffb74d; padding: 10px 18px; border-radius: 20px; cursor: pointer; font-size: 18px; font-weight: bold; border: 2px solid #f57c00; user-select: none; }
+.word-chip:hover { background: #ffa726; }
+.word-chip.used { opacity: 0.3; pointer-events: none; }
+.match-container { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin: 15px 0; }
+.match-col { display: flex; flex-direction: column; gap: 10px; }
+.match-item { background: #ffb74d; padding: 12px; border-radius: 10px; cursor: pointer; font-size: 18px; font-weight: bold; border: 3px solid #f57c00; transition: all 0.2s; }
+.match-item:hover { background: #ffa726; }
+.match-item.selected { background: #ff9800; border-color: #e65100; transform: scale(1.05); }
+.match-item.matched { background: #81c784; border-color: #2e7d32; pointer-events: none; }
+.letter-tile { display: inline-block; background: #ffb74d; padding: 12px 18px; margin: 5px; border-radius: 10px; font-size: 24px; font-weight: bold; cursor: pointer; border: 2px solid #f57c00; }
+.letter-tile:hover { background: #ffa726; }
+.letter-tile.used { opacity: 0.3; pointer-events: none; }
+#anagram-answer { font-size: 28px; letter-spacing: 5px; margin: 15px 0; min-height: 40px; color: #e65100; font-weight: bold; }
+.memory-card { display: inline-block; width: 100px; height: 100px; background: #ffb74d; border-radius: 15px; margin: 10px; cursor: pointer; line-height: 100px; font-size: 24px; font-weight: bold; border: 3px solid #f57c00; transition: all 0.3s; }
+.memory-card.flipped { background: #fff8e1; }
+.memory-card.matched { background: #81c784; pointer-events: none; }
+</style>
+</head>
+<body>
+<h1>🧭 Волшебный компас Златовласки 🧭</h1>
+<div id="game-container">
+<div id="progress-bar"><div id="progress-fill"></div></div>
+<div id="step-info">Шаг 1 из 30</div>
+<div id="score">Очки: 0 | Комбо: x1 | Осколки: 0/5</div>
+<div id="question"></div>
+<div id="input-area"></div>
+<div class="feedback" id="feedback"></div>
+</div>
+<div id="final-screen">
+<h2> Ты собрал компас и нашёл дорогу! 🏆</h2>
+<p id="final-score" style="font-size: 24px; color: #2e7d32;"></p>
+<p style="font-size: 20px;">Все слова урока теперь твои! Нажми на любое — услышишь произношение:</p>
+<div id="word-list"></div>
+</div>
+<script>
+var steps = [
+{type: "choice", q: "Как переводится слово 'wood'?", options: ["дом", "лес", "река", "гора"], ans: 1},
+{type: "fill", q: "Вставь пропущенное слово: Don't go walking ... the wood!", ans: "in"},
+{type: "anagram", q: "Собери слово из букв (кудри):", letters: ["r", "l", "u", "c", "s"], ans: "curls"},
+{type: "match", q: "Соедини слово с переводом (нажми сначала на английское, потом на русское):", pairs: [["golden", "золотой"], ["worry", "волноваться"], ["cool", "прохладный"], ["hurry", "спешка"]]},
+{type: "sort", q: "Расставь числа от меньшего к большему (впиши через запятую): 55, 32, 99, 47", ans: "32, 47, 55, 99"},
+{type: "sequence", q: "Какое число идёт после thirty-two?", options: ["thirty", "thirty-three", "thirty-four", "forty"], ans: 1},
+{type: "odd", q: "Найди лишнее слово (не про внешность):", options: ["blue", "golden", "brown", "wood"], ans: 3},
+{type: "tf", q: "Goldilocks has got brown eyes. (Правда или ложь?)", options: ["Правда", "Ложь"], ans: 1},
+{type: "builder", q: "Собери предложение из слов:", words: ["I", "am", "in", "a", "hurry"], ans: "I am in a hurry"},
+{type: "search", q: "Найди спрятанное слово в наборе букв: w-o-r-r-y-x-z", ans: "worry"},
+{type: "translate", q: "Как по-английски 'по пути в школу'?", options: ["in my way school", "on my way to school", "at my way school", "to my way school"], ans: 1},
+{type: "missing", q: "Вставь пропущенную букву: g _ l d e n", ans: "o"},
+{type: "math", q: "Сколько будет thirty + twenty? (напиши словом)", ans: "fifty"},
+{type: "choice", q: "Куда идёт Златовласка?", options: ["to school", "to home", "to bed", "to shop"], ans: 0},
+{type: "fill", q: "The wood is ... (прохладный). Впиши слово:", ans: "cool"},
+{type: "anagram", q: "Собери слово (волноваться):", letters: ["y", "r", "r", "o", "w"], ans: "worry"},
+{type: "match", q: "Соедини число с его написанием:", pairs: [["30", "thirty"], ["47", "forty-seven"], ["61", "sixty-one"], ["99", "ninety-nine"]]},
+{type: "tf", q: "Mother says: 'Don't go walking in the wood!' (Правда?)", options: ["Правда", "Ложь"], ans: 0},
+{type: "builder", q: "Собери предложение:", words: ["I", "can", "walk", "there"], ans: "I can walk there"},
+{type: "search", q: "Найди слово в буквах: g-o-l-d-e-n-q-p", ans: "golden"},
+{type: "sort", q: "Расставь слова в правильном порядке (впиши): to, school, way, my, on", ans: "on my way to school"},
+{type: "sequence", q: "Какое число перед fifty-five?", options: ["fifty-three", "fifty-four", "fifty-six", "fifty"], ans: 1},
+{type: "odd", q: "Найди лишнее:", options: ["in a hurry", "worry", "cool", "on my way to"], ans: 2},
+{type: "translate", q: "Что значит 'golden curls'?", options: ["тёмные глаза", "золотые кудри", "синие глаза", "длинные волосы"], ans: 1},
+{type: "missing", q: "Вставь букву: h _ r r y", ans: "u"},
+{type: "math", q: "Сколько будет eighty-three минус fifty? (напиши словом)", ans: "thirty-three"},
+{type: "choice", q: "Какие глаза у Златовласки?", options: ["brown", "green", "blue", "black"], ans: 2},
+{type: "fill", q: "Goldilocks is ... a hurry. (Впиши предлог)", ans: "in"},
+{type: "builder", q: "Собери фразу мамы:", words: ["Don't", "go", "walking", "in", "the", "wood"], ans: "Don't go walking in the wood"},
+{type: "memory", q: "Запомни слово 3 секунды, потом выбери его:", word: "hurry", options: ["hurry", "hairy", "hurry-up", "hurly"], ans: 0}
+];
+var currentStep = 0;
+var score = 0;
+var combo = 1;
+var shards = 0;
+var matchState = null;
+var memoryWord = "";
+var finalWords = ["wood", "in", "curls", "golden", "on my way to school", "thirty-three", "worry", "cool", "hurry", "fifty", "blue", "Don't go walking in the wood"];
+function loadStep() {
+if (currentStep >= steps.length) { showFinal(); return; }
+var step = steps[currentStep];
+document.getElementById('step-info').innerText = "Шаг " + (currentStep + 1) + " из " + steps.length;
+document.getElementById('progress-fill').style.width = ((currentStep / steps.length) * 100) + "%";
+document.getElementById('question').innerText = step.q;
+var inputArea = document.getElementById('input-area');
+inputArea.innerHTML = "";
+document.getElementById('feedback').innerText = "";
+document.getElementById('feedback').className = "feedback";
+if (step.type === "choice" || step.type === "sequence" || step.type === "odd" || step.type === "tf" || step.type === "translate") {
+var div = document.createElement("div");
+div.className = "options";
+for (var i = 0; i < step.options.length; i++) {
+var btn = document.createElement("button");
+btn.className = "option-btn";
+btn.innerText = step.options[i];
+(function(idx) { btn.onclick = function() { checkChoice(idx); }; })(i);
+div.appendChild(btn);
+}
+inputArea.appendChild(div);
+} else if (step.type === "fill" || step.type === "sort" || step.type === "search" || step.type === "missing" || step.type === "math") {
+var inp = document.createElement("input");
+inp.type = "text";
+inp.className = "input-field";
+inp.id = "user-input";
+inp.autocomplete = "off";
+var btn = document.createElement("button");
+btn.className = "submit-btn";
+btn.innerText = "Проверить";
+btn.onclick = checkText;
+inputArea.appendChild(inp);
+inputArea.appendChild(btn);
+} else if (step.type === "anagram") {
+var answerDiv = document.createElement("div");
+answerDiv.id = "anagram-answer";
+answerDiv.innerText = "_ ".repeat(step.letters.length);
+inputArea.appendChild(answerDiv);
+var tilesDiv = document.createElement("div");
+for (var i = 0; i < step.letters.length; i++) {
+var tile = document.createElement("span");
+tile.className = "letter-tile";
+tile.innerText = step.letters[i];
+tile.dataset.letter = step.letters[i];
+tile.dataset.index = i;
+(function(t) { tile.onclick = function() { clickLetter(t); }; })(tile);
+tilesDiv.appendChild(tile);
+}
+inputArea.appendChild(tilesDiv);
+var clearBtn = document.createElement("button");
+clearBtn.className = "submit-btn";
+clearBtn.innerText = "Очистить";
+clearBtn.style.marginLeft = "10px";
+clearBtn.onclick = clearAnagram;
+inputArea.appendChild(clearBtn);
+} else if (step.type === "match") {
+var container = document.createElement("div");
+container.className = "match-container";
+var leftCol = document.createElement("div");
+leftCol.className = "match-col";
+var rightCol = document.createElement("div");
+rightCol.className = "match-col";
+var shuffledRight = step.pairs.slice().sort(function() { return Math.random() - 0.5; });
+for (var i = 0; i < step.pairs.length; i++) {
+var leftItem = document.createElement("div");
+leftItem.className = "match-item";
+leftItem.innerText = step.pairs[i][0];
+leftItem.dataset.side = "left";
+leftItem.dataset.value = step.pairs[i][0];
+(function(el) { leftItem.onclick = function() { clickMatch(el); }; })(leftItem);
+leftCol.appendChild(leftItem);
+var rightItem = document.createElement("div");
+rightItem.className = "match-item";
+rightItem.innerText = shuffledRight[i][1];
+rightItem.dataset.side = "right";
+rightItem.dataset.value = shuffledRight[i][0];
+(function(el) { rightItem.onclick = function() { clickMatch(el); }; })(rightItem);
+rightCol.appendChild(rightItem);
+}
+container.appendChild(leftCol);
+container.appendChild(rightCol);
+inputArea.appendChild(container);
+matchState = { selected: null, matched: 0, total: step.pairs.length, pairs: step.pairs };
+} else if (step.type === "builder") {
+var answerDiv = document.createElement("div");
+answerDiv.className = "word-builder";
+answerDiv.id = "builder-answer";
+inputArea.appendChild(answerDiv);
+var wordsDiv = document.createElement("div");
+wordsDiv.style.marginTop = "15px";
+var shuffled = step.words.slice().sort(function() { return Math.random() - 0.5; });
+for (var i = 0; i < shuffled.length; i++) {
+var chip = document.createElement("span");
+chip.className = "word-chip";
+chip.innerText = shuffled[i];
+chip.dataset.word = shuffled[i];
+chip.dataset.id = "w" + i;
+(function(c) { chip.onclick = function() { clickWordChip(c); }; })(chip);
+wordsDiv.appendChild(chip);
+}
+inputArea.appendChild(wordsDiv);
+var checkBtn = document.createElement("button");
+checkBtn.className = "submit-btn";
+checkBtn.innerText = "Проверить";
+checkBtn.style.marginTop = "15px";
+checkBtn.onclick = checkBuilder;
+inputArea.appendChild(checkBtn);
+} else if (step.type === "memory") {
+memoryWord = step.word;
+var showDiv = document.createElement("div");
+showDiv.style.fontSize = "48px";
+showDiv.style.fontWeight = "bold";
+showDiv.style.color = "#e65100";
+showDiv.style.padding = "30px";
+showDiv.innerText = step.word;
+inputArea.appendChild(showDiv);
+setTimeout(function() {
+inputArea.innerHTML = "";
+var optsDiv = document.createElement("div");
+optsDiv.className = "options";
+for (var i = 0; i < step.options.length; i++) {
+var btn = document.createElement("button");
+btn.className = "option-btn";
+btn.innerText = step.options[i];
+(function(idx) { btn.onclick = function() { checkChoice(idx); }; })(i);
+optsDiv.appendChild(btn);
+}
+inputArea.appendChild(optsDiv);
+}, 3000);
+}
+}
+var anagramCurrent = "";
+function clickLetter(tile) {
+if (tile.classList.contains("used")) return;
+anagramCurrent += tile.dataset.letter;
+tile.classList.add("used");
+document.getElementById("anagram-answer").innerText = anagramCurrent.split("").join(" ") + " _".repeat(steps[currentStep].letters.length - anagramCurrent.length);
+if (anagramCurrent.length === steps[currentStep].letters.length) {
+setTimeout(checkAnagram, 500);
+}
+}
+function clearAnagram() {
+anagramCurrent = "";
+var tiles = document.querySelectorAll(".letter-tile");
+for (var i = 0; i < tiles.length; i++) { tiles[i].classList.remove("used"); }
+document.getElementById("anagram-answer").innerText = "_ ".repeat(steps[currentStep].letters.length);
+}
+function checkAnagram() {
+var fb = document.getElementById("feedback");
+if (anagramCurrent.toLowerCase() === steps[currentStep].ans.toLowerCase()) {
+fb.innerText = "Верно! 🎉";
+fb.className = "feedback correct";
+score += 10 * combo;
+combo++;
+if (combo > 3) combo = 3;
+shards++;
+spawnConfetti();
+} else {
+fb.innerText = "Неверно! Правильно: " + steps[currentStep].ans;
+fb.className = "feedback wrong";
+combo = 1;
+}
+updateScore();
+setTimeout(function() { currentStep++; anagramCurrent = ""; loadStep(); }, 1500);
+}
+function clickMatch(el) {
+if (el.classList.contains("matched")) return;
+if (!matchState.selected) {
+matchState.selected = el;
+el.classList.add("selected");
+} else {
+if (matchState.selected === el) {
+el.classList.remove("selected");
+matchState.selected = null;
+return;
+}
+if (matchState.selected.dataset.side === el.dataset.side) {
+matchState.selected.classList.remove("selected");
+matchState.selected = el;
+el.classList.add("selected");
+return;
+}
+var leftVal, rightVal;
+if (matchState.selected.dataset.side === "left") {
+leftVal = matchState.selected.dataset.value;
+rightVal = el.dataset.value;
+} else {
+leftVal = el.dataset.value;
+rightVal = matchState.selected.dataset.value;
+}
+if (leftVal === rightVal) {
+matchState.selected.classList.remove("selected");
+matchState.selected.classList.add("matched");
+el.classList.add("matched");
+matchState.matched++;
+if (matchState.matched === matchState.total) {
+var fb = document.getElementById("feedback");
+fb.innerText = "Все пары найдены! 🎉";
+fb.className = "feedback correct";
+score += 20 * combo;
+combo++;
+if (combo > 3) combo = 3;
+shards++;
+spawnConfetti();
+updateScore();
+setTimeout(function() { currentStep++; loadStep(); }, 1500);
+}
+} else {
+var fb = document.getElementById("feedback");
+fb.innerText = "Не совпадает! Попробуй ещё.";
+fb.className = "feedback wrong";
+combo = 1;
+updateScore();
+matchState.selected.classList.remove("selected");
+}
+matchState.selected = null;
+}
+}
+function clickWordChip(chip) {
+if (chip.classList.contains("used")) return;
+chip.classList.add("used");
+var answerDiv = document.getElementById("builder-answer");
+var span = document.createElement("span");
+span.className = "word-chip";
+span.innerText = chip.dataset.word;
+span.dataset.sourceId = chip.dataset.id;
+span.onclick = function() {
+chip.classList.remove("used");
+span.remove();
+};
+answerDiv.appendChild(span);
+}
+function checkBuilder() {
+var chips = document.querySelectorAll("#builder-answer .word-chip");
+var userAnswer = [];
+for (var i = 0; i < chips.length; i++) { userAnswer.push(chips[i].innerText); }
+var fb = document.getElementById("feedback");
+if (userAnswer.join(" ") === steps[currentStep].ans) {
+fb.innerText = "Отлично! 🎉";
+fb.className = "feedback correct";
+score += 15 * combo;
+combo++;
+if (combo > 3) combo = 3;
+shards++;
+spawnConfetti();
+} else {
+fb.innerText = "Не совсем! Правильно: " + steps[currentStep].ans;
+fb.className = "feedback wrong";
+combo = 1;
+}
+updateScore();
+setTimeout(function() { currentStep++; loadStep(); }, 1800);
+}
+function checkChoice(idx) {
+var step = steps[currentStep];
+var fb = document.getElementById("feedback");
+if (idx === step.ans) {
+fb.innerText = "Верно! 🎉";
+fb.className = "feedback correct";
+score += 10 * combo;
+combo++;
+if (combo > 3) combo = 3;
+shards++;
+spawnConfetti();
+} else {
+fb.innerText = "Ошибка! Правильный ответ: " + step.options[step.ans];
+fb.className = "feedback wrong";
+combo = 1;
+}
+updateScore();
+setTimeout(function() { currentStep++; loadStep(); }, 1200);
+}
+function checkText() {
+var inp = document.getElementById("user-input");
+var val = inp.value.trim().toLowerCase();
+var step = steps[currentStep];
+var fb = document.getElementById("feedback");
+if (val === step.ans.toLowerCase()) {
+fb.innerText = "Верно! ";
+fb.className = "feedback correct";
+score += 10 * combo;
+combo++;
+if (combo > 3) combo = 3;
+shards++;
+spawnConfetti();
+} else {
+fb.innerText = "Ошибка! Правильно: " + step.ans;
+fb.className = "feedback wrong";
+combo = 1;
+}
+updateScore();
+setTimeout(function() { currentStep++; loadStep(); }, 1500);
+}
+function updateScore() {
+document.getElementById("score").innerText = "Очки: " + score + " | Комбо: x" + combo + " | Осколки: " + shards + "/5";
+}
+function spawnConfetti() {
+var colors = ["#ff6b6b", "#ffd93d", "#6bcb77", "#4d96ff", "#ff6bcb"];
+for (var i = 0; i < 30; i++) {
+var c = document.createElement("div");
+c.className = "confetti";
+c.style.left = Math.random() * 100 + "vw";
+c.style.background = colors[Math.floor(Math.random() * colors.length)];
+c.style.animationDuration = (2 + Math.random() * 2) + "s";
+c.style.animationDelay = Math.random() * 0.5 + "s";
+document.body.appendChild(c);
+setTimeout(function(el) { el.remove(); }, 4000, c);
+}
+}
+function showFinal() {
+document.getElementById("game-container").style.display = "none";
+document.getElementById("final-screen").style.display = "block";
+document.getElementById("final-score").innerText = "Твой итоговый счёт: " + score + " очков!";
+var list = document.getElementById("word-list");
+for (var i = 0; i < finalWords.length; i++) {
+var div = document.createElement("div");
+div.className = "word-item";
+div.innerText = "🔊 " + finalWords[i];
+(function(w) { div.onclick = function() { speakWord(w); }; })(finalWords[i]);
+list.appendChild(div);
+}
+for (var j = 0; j < 50; j++) { spawnConfetti(); }
+}
+function speakWord(text) {
+var u = new SpeechSynthesisUtterance(text);
+u.lang = "en-GB";
+u.rate = 0.85;
+window.speechSynthesis.cancel();
+window.speechSynthesis.speak(u);
+}
+loadStep();
+</script>
+</body>
+</html>
