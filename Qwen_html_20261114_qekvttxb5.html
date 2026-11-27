@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Праздник побед — квест I Love English Module 2</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Verdana,sans-serif;background:linear-gradient(160deg,#fff7ec,#fff 55%,#ffe8cc);color:#3a2418;min-height:100vh;padding:12px;overflow-x:hidden}
+.top{max-width:800px;margin:0 auto 10px;background:#fff;border:3px solid #e8590c;border-radius:16px;padding:10px 14px;display:flex;flex-wrap:wrap;align-items:center;gap:10px;box-shadow:0 4px 0 #ffd8a8}
+.top h1{font-size:18px;color:#e8590c;flex:1 1 160px}
+.bar{flex:2 1 200px;height:16px;background:#ffe8cc;border-radius:10px;overflow:hidden;position:relative}
+.fill{height:100%;width:0;background:linear-gradient(90deg,#ffa94d,#e8590c);transition:width .4s}
+.runner{position:absolute;top:-6px;left:0;font-size:20px;transition:left .4s}
+.score{font-weight:700;color:#e8590c;font-size:15px;white-space:nowrap}
+.awards{font-size:18px;letter-spacing:2px}
+.screen{max-width:800px;margin:0 auto;background:#fff;border:3px solid #e8590c;border-radius:18px;padding:18px;box-shadow:0 5px 0 #ffd8a8}
+.hide{display:none}
+.hero{font-size:44px;text-align:center;line-height:1.1}
+.hero.bounce{animation:bounce .6s}
+@keyframes bounce{0%,100%{transform:translateY(0)}40%{transform:translateY(-14px)}70%{transform:translateY(-6px)}}
+.speech{background:#fff7ec;border:2px dashed #e8590c;border-radius:14px;padding:12px 14px;font-size:16px;line-height:1.45;margin:10px 0}
+.zone{background:#fff;border:2px solid #ffe8cc;border-radius:14px;padding:14px;margin:12px 0;min-height:150px;position:relative;overflow:hidden}
+.btn{border:none;border-radius:12px;background:#e8590c;color:#fff;font-size:16px;font-weight:700;padding:12px 20px;cursor:pointer;box-shadow:0 4px 0 #b04008;margin:4px}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #b04008}
+.btn.ghost{background:#fff;color:#e8590c;border:2px solid #e8590c;box-shadow:0 4px 0 #ffe8cc}
+.center{text-align:center}
+.big{font-size:22px}
+.legend{font-size:16px;line-height:1.5;margin:10px 0;text-align:center}
+.option{display:block;width:100%;text-align:left;background:#fff;border:2px solid #ffe8cc;border-radius:12px;padding:12px 14px;font-size:17px;margin:8px 0;cursor:pointer;transition:.15s}
+.option:hover{border-color:#e8590c;transform:translateX(3px)}
+.option.good{border-color:#2b8a3e;background:#ebfbee}
+.option.bad{border-color:#c0392b;background:#fff0f0}
+.shake{animation:shake .4s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.confetti{position:fixed;width:9px;height:9px;border-radius:50%;animation:fall 1.4s linear forwards;z-index:99}
+@keyframes fall{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:0;transform:translateY(320px) rotate(540deg)}}
+.finalwords{text-align:left;max-width:540px;margin:10px auto}
+.finalrow{display:flex;align-items:center;gap:8px;background:#fff;border:2px solid #ffe8cc;border-radius:10px;padding:7px 10px;margin:6px 0;font-size:15px}
+.finalrow b{color:#e8590c}
+.mini{width:30px;height:30px;border-radius:50%;border:none;background:#e8590c;color:#fff;cursor:pointer;font-size:13px;margin-left:auto}
+.sort-area{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:10px}
+.sort-box{flex:1;min-width:120px;border:2px dashed #e8590c;border-radius:10px;padding:10px;min-height:120px;background:#fff7ec}
+.sort-box h3{text-align:center;font-size:14px;color:#e8590c;margin-bottom:8px}
+.drag-item{display:inline-block;padding:8px 12px;margin:4px;background:#fff;border:2px solid #e8590c;border-radius:8px;cursor:grab;font-size:15px;font-weight:600}
+.drag-item.correct{border-color:#2b8a3e;background:#ebfbee}
+.drag-item.wrong{border-color:#c0392b;background:#fff0f0}
+.memory-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:300px;margin:0 auto}
+.mem-card{aspect-ratio:1;background:#e8590c;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;cursor:pointer;color:transparent;transition:.3s;padding:4px;text-align:center;font-weight:600}
+.mem-card.flipped{background:#fff;color:#3a2418;border:2px solid #e8590c}
+.mem-card.matched{background:#ebfbee;border:2px solid #2b8a3e;color:#3a2418}
+.type-input{width:100%;padding:12px;font-size:18px;border:2px solid #e8590c;border-radius:10px;text-align:center;margin:10px 0}
+.letter-pool{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}
+.letter-btn{width:50px;height:50px;border:2px solid #e8590c;border-radius:10px;background:#fff;font-size:24px;font-weight:700;color:#e8590c;cursor:pointer}
+.letter-btn.used{opacity:.3;cursor:default}
+.word-slots{display:flex;gap:8px;justify-content:center;margin:10px 0}
+.word-slot{width:50px;height:50px;border:2px dashed #e8590c;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;color:#e8590c;background:#fff7ec}
+.cart-list{list-style:none;padding:0;margin:10px 0}
+.cart-list li{display:flex;align-items:center;gap:10px;padding:8px 12px;margin:6px 0;background:#fff;border:2px solid #ffe8cc;border-radius:10px;font-size:16px;cursor:pointer}
+.cart-list li.checked{border-color:#2b8a3e;background:#ebfbee}
+.cb{width:24px;height:24px;border:2px solid #e8590c;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:16px;color:transparent}
+.cart-list li.checked .cb{background:#2b8a3e;border-color:#2b8a3e;color:#fff}
+@media(max-width:520px){.big{font-size:19px}.hero{font-size:36px}.top h1{font-size:16px}.memory-grid{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+
+<div class="top">
+<h1>🤖 Праздник побед</h1>
+<div class="bar"><div class="fill" id="fill"></div><div class="runner" id="runner">🎈</div></div>
+<div class="score" id="score">0 очков</div>
+<div class="awards" id="awards"></div>
+</div>
+
+<div class="screen" id="start">
+<div class="hero">🤖🎈🐔</div>
+<h2 class="center big">Праздник побед!</h2>
+<p class="legend">Робот и цыплята устраивают праздник. Отвечай на вопросы, раскладывай карточки, пиши слова и собирай корзину!</p>
+<div class="center"><button class="btn big" onclick="startGame()">Начать праздник!</button></div>
+</div>
+
+<div class="screen hide" id="game">
+<div class="hero" id="hero">🤖</div>
+<div class="speech" id="speech"></div>
+<div class="zone" id="zone"></div>
+<div class="center" id="controls"></div>
+</div>
+
+<div class="screen hide" id="end">
+<div class="hero">🎊🏆🎊</div>
+<h2 class="center big">Праздник удался!</h2>
+<p class="legend" id="endtext"></p>
+<div class="center">
+<button class="btn" onclick="speakFinal()">🔊 Спеть итог</button>
+<button class="btn ghost" onclick="restart()">Ещё разок</button>
+</div>
+<div class="finalwords" id="finalwords"></div>
+<p class="center score" id="endscore"></p>
+</div>
+
+<script>
+var steps=[
+{hero:"❓",text:"Ответь на вопросы о еде. Выбери правильный вариант.",type:"quiz",items:[
+{q:"How do you say 'пицца' in English?",opts:["pizza","pie","pasta"],ans:"pizza"},
+{q:"What is 'молоко'?",opts:["juice","milk","water"],ans:"milk"},
+{q:"How do you say 'мороженое'?",opts:["ice","cream","ice cream"],ans:"ice cream"},
+{q:"What is 'бананы'?",opts:["apple","banana","bananas"],ans:"bananas"}
+]},
+{hero:"📦",text:"Разложи карточки: в коробку ONE (один) или MANY (много)!",type:"sort",items:[
+{t:"an egg",cat:"one"},{t:"apples",cat:"many"},{t:"a sandwich",cat:"one"},
+{t:"chips",cat:"many"},{t:"a candle",cat:"one"},{t:"biscuits",cat:"many"}
+]},
+{hero:"🔗",text:"Найди пару: английское слово и его перевод.",type:"memory",pairs:[
+{en:"cake",ru:"торт"},{en:"chocolate",ru:"шоколад"},{en:"pizza",ru:"пицца"}
+]},
+{hero:"⌨️",text:"Напиши по-английски. Прочитай вопрос и впиши ответ.",type:"type",items:[
+{q:"Как по-английски 'шоколад'?",ans:"chocolate"},
+{q:"Как по-английски 'сэндвичи'?",ans:"sandwiches"},
+{q:"Как по-английски 'свеча'?",ans:"candle"}
+]},
+{hero:"🔤",text:"Буквы разбежались! Нажимай на них по порядку и собери слово.",type:"letters",items:[
+{word:"pizza",letters:["p","i","z","z","a"]},
+{word:"milk",letters:["m","i","l","k"]},
+{word:"five",letters:["f","i","v","e"]}
+]},
+{hero:"🛒",text:"Список покупок для праздника! Отметь галочкой только ЕДУ. Напитки и лишнее — не бери.",type:"cart",items:[
+{name:"🍕 pizza",need:true},{name:"📚 book",need:false},{name:"🍦 ice cream",need:true},
+{name:"🧸 teddy",need:false},{name:"🍌 bananas",need:true},{name:"🥛 milk",need:false},
+{name:"🎂 cake",need:true}
+]}
+];
+
+var idx=0,score=0,combo=0,awards=[],locked=false;
+var quizIdx=0,typeIdx=0,letterIdx=0,letterWord="",letterSelected=[];
+var memFlipped=[],memMatched=0,cartChecked={};
+
+function speak(text){
+if(!window.speechSynthesis){return;}
+window.speechSynthesis.cancel();
+var u=new SpeechSynthesisUtterance(text);
+u.lang="en-GB";u.rate=0.85;
+var v=window.speechSynthesis.getVoices();
+for(var i=0;i<v.length;i++){if(v[i].lang==="en-GB"){u.voice=v[i];break;}}
+window.speechSynthesis.speak(u);
+}
+function speakFinal(){ speak("I love English! Well done! Happy party!"); }
+function startGame(){
+document.getElementById('start').classList.add('hide');
+document.getElementById('game').classList.remove('hide');
+idx=0;score=0;combo=0;awards=[];updateTop();renderStep();
+}
+function restart(){
+document.getElementById('end').classList.add('hide');
+document.getElementById('game').classList.remove('hide');
+idx=0;score=0;combo=0;awards=[];updateTop();renderStep();
+}
+function updateTop(){
+var pct=Math.round(idx/steps.length*100);
+document.getElementById('fill').style.width=pct+"%";
+document.getElementById('runner').style.left="calc("+pct+"% - 10px)";
+document.getElementById('score').textContent=score+" очков";
+document.getElementById('awards').textContent=awards.join("");
+}
+function confetti(){
+for(var i=0;i<18;i++){
+var c=document.createElement('div');
+c.className="confetti";
+c.style.left=(Math.random()*100)+"%";
+c.style.top="40%";
+c.style.background=["#ffa94d","#e8590c","#4c6ef5","#2b8a3e","#ffd43b"][i%5];
+document.body.appendChild(c);
+(function(el){setTimeout(function(){el.remove();},1500);})(c);
+}
+}
+function good(){
+combo++;var add=10+(combo>=3?5:0);score+=add;
+awards.push("⭐");if(awards.length>6)awards.shift();
+updateTop();confetti();
+document.getElementById('hero').classList.add('bounce');
+setTimeout(function(){document.getElementById('hero').classList.remove('bounce');},650);
+speak("Well done!");setTimeout(next,900);
+}
+function bad(){
+combo=0;
+document.getElementById('game').classList.add('shake');
+setTimeout(function(){document.getElementById('game').classList.remove('shake');},420);
+speak("Try again!");
+}
+function next(){idx++;updateTop();if(idx>=steps.length){finish();}else{renderStep();}}
+function clearScreen(){document.getElementById('zone').innerHTML="";document.getElementById('controls').innerHTML="";}
+function renderStep(){
+clearScreen();locked=false;
+var s=steps[idx];
+document.getElementById('hero').textContent=s.hero;
+document.getElementById('speech').textContent=s.text;
+var zone=document.getElementById('zone');
+if(s.type==="quiz")renderQuiz(s,zone);
+else if(s.type==="sort")renderSort(s,zone);
+else if(s.type==="memory")renderMemory(s,zone);
+else if(s.type==="type")renderType(s,zone);
+else if(s.type==="letters")renderLetters(s,zone);
+else if(s.type==="cart")renderCart(s,zone);
+}
+
+function renderQuiz(s,zone){
+quizIdx=0;
+function show(){
+var item=s.items[quizIdx];
+var q=document.createElement('p');q.className="big center";q.textContent=item.q;zone.appendChild(q);
+var opts=document.createElement('div');
+item.opts.forEach(function(opt){
+var btn=document.createElement('button');btn.className="option";btn.textContent=opt;
+btn.onclick=function(){
+if(locked)return;
+if(opt===item.ans){btn.classList.add('good');quizIdx++;
+if(quizIdx>=s.items.length){locked=true;good();}
+else{setTimeout(function(){zone.innerHTML="";show();},600);}
+}else{btn.classList.add('bad');bad();setTimeout(function(){btn.classList.remove('bad');},600);}
+};
+opts.appendChild(btn);
+});
+zone.appendChild(opts);
+}
+show();
+}
+
+function renderSort(s,zone){
+var pool=document.createElement('div');pool.style.textAlign="center";pool.style.marginBottom="10px";
+s.items.forEach(function(it,i){
+var d=document.createElement('div');d.className="drag-item";d.textContent=it.t;d.draggable=true;d.dataset.cat=it.cat;d.dataset.i=i;
+d.ondragstart=function(e){e.dataTransfer.setData("text",i);};
+pool.appendChild(d);
+});
+zone.appendChild(pool);
+var area=document.createElement('div');area.className="sort-area";
+var b1=document.createElement('div');b1.className="sort-box";b1.innerHTML="<h3>ONE ☝️</h3>";b1.dataset.cat="one";
+var b2=document.createElement('div');b2.className="sort-box";b2.innerHTML="<h3>MANY ✋</h3>";b2.dataset.cat="many";
+[b1,b2].forEach(function(b){
+b.ondragover=function(e){e.preventDefault();};
+b.ondrop=function(e){
+e.preventDefault();
+var i=e.dataTransfer.getData("text");
+var item=s.items[i];
+var dragged=pool.querySelector('[data-i="'+i+'"]');
+if(item.cat===b.dataset.cat){dragged.classList.add('correct');b.appendChild(dragged);dragged.draggable=false;checkSort(s,pool);}
+else{dragged.classList.add('wrong');setTimeout(function(){dragged.classList.remove('wrong');},500);bad();}
+};
+});
+area.appendChild(b1);area.appendChild(b2);zone.appendChild(area);
+}
+function checkSort(s,pool){if(pool.children.length===0){locked=true;good();}}
+
+function renderMemory(s,zone){
+memFlipped=[];memMatched=0;
+var cards=[];
+s.pairs.forEach(function(p,i){
+cards.push({t:p.en,type:"en",id:i});
+cards.push({t:p.ru,type:"ru",id:i});
+});
+cards.sort(function(){return Math.random()-0.5;});
+var grid=document.createElement('div');grid.className="memory-grid";
+cards.forEach(function(c,i){
+var d=document.createElement('div');d.className="mem-card";d.textContent=c.t;d.dataset.id=c.id;d.dataset.type=c.type;d.dataset.i=i;
+d.onclick=function(){
+if(locked||d.classList.contains('flipped')||d.classList.contains('matched'))return;
+d.classList.add('flipped');
+memFlipped.push(d);
+if(memFlipped.length===2){
+if(memFlipped[0].dataset.id===memFlipped[1].dataset.id && memFlipped[0].dataset.type!==memFlipped[1].dataset.type){
+memFlipped.forEach(function(x){x.classList.add('matched');});memMatched++;
+if(memMatched===s.pairs.length){locked=true;good();}
+}else{var f=memFlipped.slice();setTimeout(function(){f.forEach(function(x){x.classList.remove('flipped');});},800);bad();}
+memFlipped=[];
+}
+};
+grid.appendChild(d);
+});
+zone.appendChild(grid);
+}
+
+function renderType(s,zone){
+typeIdx=0;
+function show(){
+var item=s.items[typeIdx];
+var q=document.createElement('p');q.className="big center";q.textContent=item.q;zone.appendChild(q);
+var inp=document.createElement('input');inp.className="type-input";inp.placeholder="Type the word...";
+var btn=document.createElement('button');btn.className="btn";btn.textContent="Готово!";
+btn.onclick=function(){
+if(locked)return;
+if(inp.value.trim().toLowerCase()===item.ans.toLowerCase()){
+typeIdx++;
+if(typeIdx>=s.items.length){locked=true;good();}
+else{setTimeout(function(){zone.innerHTML="";show();},500);}
+}else{bad();inp.value="";}
+};
+zone.appendChild(inp);zone.appendChild(btn);
+}
+show();
+}
+
+function renderLetters(s,zone){
+letterIdx=0;
+function show(){
+var item=s.items[letterIdx];
+letterWord=item.word;letterSelected=[];
+var p=document.createElement('p');p.className="big center";p.textContent="Собери слово: "+item.word;zone.appendChild(p);
+var slots=document.createElement('div');slots.className="word-slots";
+for(var i=0;i<item.word.length;i++){var sl=document.createElement('div');sl.className="word-slot";sl.textContent="_";slots.appendChild(sl);}
+zone.appendChild(slots);
+var pool=document.createElement('div');pool.className="letter-pool";
+var shuffled=item.letters.slice().sort(function(){return Math.random()-0.5;});
+shuffled.forEach(function(l){
+var btn=document.createElement('button');btn.className="letter-btn";btn.textContent=l.toUpperCase();
+btn.onclick=function(){
+if(locked||this.classList.contains('used'))return;
+if(letterSelected.length>=letterWord.length)return;
+letterSelected.push(l);this.classList.add('used');
+var ss=slots.querySelectorAll('.word-slot');
+for(var i=0;i<ss.length;i++){ss[i].textContent=letterSelected[i]?letterSelected[i].toUpperCase():"_";}
+if(letterSelected.length===letterWord.length){
+var built=letterSelected.join("");
+if(built===letterWord){locked=true;good();}
+else{bad();letterSelected=[];pool.querySelectorAll('.letter-btn').forEach(function(b){b.classList.remove('used');});
+for(var i=0;i<ss.length;i++){ss[i].textContent="_";}}
+}
+};
+pool.appendChild(btn);
+});
+zone.appendChild(pool);
+}
+show();
+}
+
+function renderCart(s,zone){
+cartChecked={};
+var intro=document.createElement('p');intro.className="legend";intro.textContent="Отметь только ЕДУ! 🍕🍦🍌🎂";zone.appendChild(intro);
+var ul=document.createElement('ul');ul.className="cart-list";
+s.items.forEach(function(item,i){
+var li=document.createElement('li');
+var cb=document.createElement('div');cb.className="cb";cb.textContent="✓";
+var txt=document.createElement('span');txt.textContent=item.name;
+li.appendChild(cb);li.appendChild(txt);
+li.onclick=function(){
+if(locked)return;
+if(cartChecked[i]){delete cartChecked[i];li.classList.remove('checked');}
+else{cartChecked[i]=true;li.classList.add('checked');}
+};
+ul.appendChild(li);
+});
+zone.appendChild(ul);
+var btn=document.createElement('button');btn.className="btn big";btn.textContent="Проверить корзину!";
+btn.onclick=function(){
+if(locked)return;
+var ok=true;
+s.items.forEach(function(item,i){if(!!cartChecked[i]!==item.need)ok=false;});
+if(ok){locked=true;good();}else{bad();}
+};
+zone.appendChild(btn);
+}
+
+function finish(){
+document.getElementById('game').classList.add('hide');
+document.getElementById('end').classList.remove('hide');
+document.getElementById('endtext').textContent="Ты ответил на вопросы, разобрался с одним и многими, написал слова и собрал корзину для праздника!";
+document.getElementById('endscore').textContent="Итог: "+score+" очков "+awards.join(" ");
+var list=[
+{en:"pizza",ru:"пицца"},{en:"cake",ru:"торт"},{en:"ice cream",ru:"мороженое"},
+{en:"bananas",ru:"бананы"},{en:"apples",ru:"яблоки"},{en:"chips",ru:"картофель фри"},
+{en:"sandwiches",ru:"сэндвичи"},{en:"eggs",ru:"яйца"},{en:"milk",ru:"молоко"},
+{en:"orange juice",ru:"апельсиновый сок"},{en:"five",ru:"пять"},{en:"ten",ru:"десять"}
+];
+var box=document.getElementById('finalwords');box.innerHTML="";
+for(var i=0;i<list.length;i++){
+var row=document.createElement('div');row.className="finalrow";
+var b=document.createElement('b');b.textContent=list[i].en+" ";
+var ru=document.createElement('span');ru.textContent="— "+list[i].ru;
+var btn=document.createElement('button');btn.className="mini";btn.textContent="🔊";
+btn.onclick=(function(txt){return function(){speak(txt);};})(list[i].en);
+row.appendChild(b);row.appendChild(ru);row.appendChild(btn);box.appendChild(row);
+}
+}
+</script>
+</body>
+</html>

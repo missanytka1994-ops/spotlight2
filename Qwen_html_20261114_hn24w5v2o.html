@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>I Love English! — словарик Module 2</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Verdana,sans-serif;background:#fff7ec;color:#3a2418;padding:18px}
+header{text-align:center;margin-bottom:14px}
+h1{font-size:26px;color:#e8590c}
+.sub{font-size:14px;color:#8a6a4a;margin-top:4px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:16px 0}
+.filters button{border:2px solid #e8590c;background:#fff;color:#e8590c;border-radius:20px;padding:7px 14px;font-size:14px;cursor:pointer;font-weight:600}
+.filters button.on{background:#e8590c;color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;max-width:1000px;margin:0 auto}
+.card{background:#fff;border:3px solid #ffd8a8;border-radius:16px;padding:12px;position:relative;transition:.2s;box-shadow:0 3px 0 #ffe8cc}
+.card.speaking{border-color:#4c6ef5;background:#edf2ff;transform:translateY(-2px)}
+.emoji{font-size:34px;line-height:1}
+.en{font-size:19px;font-weight:700;color:#e8590c;margin-top:4px}
+.ipa{font-size:13px;color:#a08060;margin-top:2px}
+.ru{font-size:14px;color:#3a5a32;margin-top:3px}
+.say{position:absolute;top:8px;right:8px;width:32px;height:32px;border-radius:50%;border:none;background:#e8590c;color:#fff;font-size:15px;cursor:pointer}
+.say:hover{background:#4c6ef5}
+footer{text-align:center;font-size:13px;color:#a08060;margin-top:22px}
+@media(max-width:480px){h1{font-size:21px}.grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px}.en{font-size:17px}.emoji{font-size:28px}}
+</style>
+</head>
+<body>
+<header>
+<h1>🎈 I Love English!</h1>
+<p class="sub">Пазл из слов • Module 2</p>
+</header>
+<div class="filters">
+<button class="on" data-cat="all">Все</button>
+<button data-cat="food">Еда</button>
+<button data-cat="drink">Напитки</button>
+<button data-cat="phrase">Фразы</button>
+<button data-cat="number">Числа</button>
+</div>
+<div class="grid" id="grid"></div>
+<footer>Spotlight 2 • Module 2 • Progress Check</footer>
+<script>
+var words=[
+{emoji:"🍕",en:"pizza",ipa:"/ˈpiːtsə/",ru:"пицца",cat:"food"},
+{emoji:"🎂",en:"cake",ipa:"/keɪk/",ru:"торт",cat:"food"},
+{emoji:"🍦",en:"ice cream",ipa:"/aɪs kriːm/",ru:"мороженое",cat:"food"},
+{emoji:"🍌",en:"bananas",ipa:"/bəˈnɑːnəz/",ru:"бананы",cat:"food"},
+{emoji:"🍎",en:"apples",ipa:"/ˈæplz/",ru:"яблоки",cat:"food"},
+{emoji:"🍟",en:"chips",ipa:"/tʃɪps/",ru:"картофель фри",cat:"food"},
+{emoji:"🥪",en:"sandwiches",ipa:"/ˈsænwɪdʒɪz/",ru:"сэндвичи",cat:"food"},
+{emoji:"🍫",en:"chocolate",ipa:"/ˈtʃɒklət/",ru:"шоколад",cat:"food"},
+{emoji:"🍞",en:"bread",ipa:"/bred/",ru:"хлеб",cat:"food"},
+{emoji:"🥚",en:"eggs",ipa:"/eɡz/",ru:"яйца",cat:"food"},
+{emoji:"🍪",en:"biscuits",ipa:"/ˈbɪskɪts/",ru:"печенье",cat:"food"},
+{emoji:"🕯️",en:"candle",ipa:"/ˈkændl/",ru:"свеча",cat:"food"},
+{emoji:"🥛",en:"milk",ipa:"/mɪlk/",ru:"молоко",cat:"drink"},
+{emoji:"🧃",en:"orange juice",ipa:"/ˈɒrɪndʒ dʒuːs/",ru:"апельсиновый сок",cat:"drink"},
+{emoji:"❓",en:"How old are you?",ipa:"/haʊ əʊld ɑː juː/",ru:"Сколько тебе лет?",cat:"phrase"},
+{emoji:"5️⃣",en:"I'm five!",ipa:"/aɪm faɪv/",ru:"Мне пять!",cat:"phrase"},
+{emoji:"🎉",en:"Happy Birthday!",ipa:"/ˈhæpi ˈbɜːθdeɪ/",ru:"С днём рождения!",cat:"phrase"},
+{emoji:"⭐",en:"What's your favourite food?",ipa:"/wɒts jɔː ˈfeɪvərɪt fuːd/",ru:"Какая твоя любимая еда?",cat:"phrase"},
+{emoji:"😋",en:"Pizza, yummy!",ipa:"/ˈpiːtsə ˈjʌmi/",ru:"Пицца, вкусно!",cat:"phrase"},
+{emoji:"❤️",en:"I like it.",ipa:"/aɪ laɪk ɪt/",ru:"Мне нравится.",cat:"phrase"},
+{emoji:"1️⃣",en:"one",ipa:"/wʌn/",ru:"один",cat:"number"},
+{emoji:"2️⃣",en:"two",ipa:"/tuː/",ru:"два",cat:"number"},
+{emoji:"3️⃣",en:"three",ipa:"/θriː/",ru:"три",cat:"number"},
+{emoji:"4️⃣",en:"four",ipa:"/fɔː/",ru:"четыре",cat:"number"},
+{emoji:"5️⃣",en:"five",ipa:"/faɪv/",ru:"пять",cat:"number"},
+{emoji:"6️⃣",en:"six",ipa:"/sɪks/",ru:"шесть",cat:"number"},
+{emoji:"7️⃣",en:"seven",ipa:"/ˈsevn/",ru:"семь",cat:"number"},
+{emoji:"8️⃣",en:"eight",ipa:"/eɪt/",ru:"восемь",cat:"number"},
+{emoji:"9️⃣",en:"nine",ipa:"/naɪn/",ru:"девять",cat:"number"},
+{emoji:"🔟",en:"ten",ipa:"/ten/",ru:"десять",cat:"number"}
+];
+var grid=document.getElementById('grid');
+var current="all";
+function speak(text,card){
+if(window.speechSynthesis){window.speechSynthesis.cancel();}
+var u=new SpeechSynthesisUtterance(text);
+u.lang="en-GB";u.rate=0.8;
+var voices=window.speechSynthesis.getVoices();
+for(var i=0;i<voices.length;i++){if(voices[i].lang==="en-GB"){u.voice=voices[i];break;}}
+u.onstart=function(){card.classList.add('speaking');};
+u.onend=function(){card.classList.remove('speaking');};
+u.onerror=function(){card.classList.remove('speaking');};
+window.speechSynthesis.speak(u);
+}
+function render(){
+grid.innerHTML="";
+for(var i=0;i<words.length;i++){
+var w=words[i];
+if(current!=="all"&&w.cat!==current){continue;}
+var card=document.createElement('div');
+card.className="card";
+var btn=document.createElement('button');
+btn.className="say";
+btn.textContent="🔊";
+(function(word,el){btn.onclick=function(){speak(word.en,el);};})(w,card);
+var e=document.createElement('div');e.className="emoji";e.textContent=w.emoji;
+var en=document.createElement('div');en.className="en";en.textContent=w.en;
+var ipa=document.createElement('div');ipa.className="ipa";ipa.textContent=w.ipa;
+var ru=document.createElement('div');ru.className="ru";ru.textContent=w.ru;
+card.appendChild(btn);card.appendChild(e);card.appendChild(en);card.appendChild(ipa);card.appendChild(ru);
+grid.appendChild(card);
+}
+}
+var btns=document.querySelectorAll('.filters button');
+for(var j=0;j<btns.length;j++){
+btns[j].onclick=function(){
+for(var k=0;k<btns.length;k++){btns[k].classList.remove('on');}
+this.classList.add('on');
+current=this.getAttribute('data-cat');
+render();
+};
+}
+render();
+</script>
+</body>
+</html>

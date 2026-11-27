@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Праздничная корзина — квест Spotlight 2 Module 2</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Verdana,sans-serif;background:linear-gradient(160deg,#fdfbf7,#fff 55%,#fcf3cf);color:#2c3e50;min-height:100vh;padding:12px;overflow-x:hidden}
+.top{max-width:800px;margin:0 auto 10px;background:#fff;border:3px solid #e67e22;border-radius:16px;padding:10px 14px;display:flex;flex-wrap:wrap;align-items:center;gap:10px;box-shadow:0 4px 0 #fadbd8}
+.top h1{font-size:18px;color:#d35400;flex:1 1 160px}
+.bar{flex:2 1 200px;height:16px;background:#fcf3cf;border-radius:10px;overflow:hidden;position:relative}
+.fill{height:100%;width:0;background:linear-gradient(90deg,#e67e22,#d35400);transition:width .4s}
+.runner{position:absolute;top:-6px;left:0;font-size:20px;transition:left .4s}
+.score{font-weight:700;color:#d35400;font-size:15px;white-space:nowrap}
+.awards{font-size:18px;letter-spacing:2px}
+.screen{max-width:800px;margin:0 auto;background:#fff;border:3px solid #e67e22;border-radius:18px;padding:18px;box-shadow:0 5px 0 #fadbd8}
+.hide{display:none}
+.hero{font-size:44px;text-align:center;line-height:1.1}
+.hero.bounce{animation:bounce .6s}
+@keyframes bounce{0%,100%{transform:translateY(0)}40%{transform:translateY(-14px)}70%{transform:translateY(-6px)}}
+.speech{background:#fdfbf7;border:2px dashed #e67e22;border-radius:14px;padding:12px 14px;font-size:16px;line-height:1.45;margin:10px 0}
+.zone{background:#fff;border:2px solid #fcf3cf;border-radius:14px;padding:14px;margin:12px 0;min-height:150px;position:relative;overflow:hidden}
+.btn{border:none;border-radius:12px;background:#d35400;color:#fff;font-size:16px;font-weight:700;padding:12px 20px;cursor:pointer;box-shadow:0 4px 0 #a04000;margin:4px}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #a04000}
+.btn.ghost{background:#fff;color:#d35400;border:2px solid #e67e22;box-shadow:0 4px 0 #fcf3cf}
+.center{text-align:center}
+.big{font-size:22px}
+.legend{font-size:16px;line-height:1.5;margin:10px 0;text-align:center}
+.option{display:block;width:100%;text-align:left;background:#fff;border:2px solid #fcf3cf;border-radius:12px;padding:12px 14px;font-size:17px;margin:8px 0;cursor:pointer;transition:.15s}
+.option:hover{border-color:#e67e22;transform:translateX(3px)}
+.option.good{border-color:#27ae60;background:#eafaf1}
+.option.bad{border-color:#c0392b;background:#fdedec}
+.shake{animation:shake .4s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.confetti{position:fixed;width:9px;height:9px;border-radius:50%;animation:fall 1.4s linear forwards;z-index:99}
+@keyframes fall{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:0;transform:translateY(320px) rotate(540deg)}}
+.finalwords{text-align:left;max-width:540px;margin:10px auto}
+.finalrow{display:flex;align-items:center;gap:8px;background:#fff;border:2px solid #fcf3cf;border-radius:10px;padding:7px 10px;margin:6px 0;font-size:15px}
+.finalrow b{color:#d35400}
+.mini{width:30px;height:30px;border-radius:50%;border:none;background:#d35400;color:#fff;cursor:pointer;font-size:13px;margin-left:auto}
+
+.count-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:10px;margin:10px 0}
+.count-item{aspect-ratio:1;background:#fff;border:2px solid #e67e22;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:28px;cursor:pointer;transition:.2s}
+.count-item.selected{border-color:#27ae60;background:#eafaf1;transform:scale(1.05)}
+.count-num{font-size:14px;font-weight:700;color:#d35400;margin-top:2px}
+
+.sort-area{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:10px}
+.sort-box{flex:1;min-width:120px;border:2px dashed #e67e22;border-radius:10px;padding:10px;min-height:120px;background:#fdfbf7}
+.sort-box h3{text-align:center;font-size:14px;color:#d35400;margin-bottom:8px}
+.drag-item{display:inline-block;padding:8px 12px;margin:4px;background:#fff;border:2px solid #d35400;border-radius:8px;cursor:grab;font-size:15px;font-weight:600}
+.drag-item.correct{border-color:#27ae60;background:#eafaf1}
+.drag-item.wrong{border-color:#c0392b;background:#fdedec}
+
+.type-input{width:100%;padding:12px;font-size:18px;border:2px solid #e67e22;border-radius:10px;text-align:center;margin:10px 0}
+
+.letter-pool{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}
+.letter-btn{width:50px;height:50px;border:2px solid #d35400;border-radius:10px;background:#fff;font-size:24px;font-weight:700;color:#d35400;cursor:pointer}
+.letter-btn.used{opacity:.3;cursor:default}
+.word-slots{display:flex;gap:8px;justify-content:center;margin:10px 0}
+.word-slot{width:50px;height:50px;border:2px dashed #e67e22;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;color:#d35400;background:#fdfbf7}
+
+.cart-list{list-style:none;padding:0;margin:10px 0}
+.cart-list li{display:flex;align-items:center;gap:10px;padding:8px 12px;margin:6px 0;background:#fff;border:2px solid #fcf3cf;border-radius:10px;font-size:16px}
+.cart-list li.checked{border-color:#27ae60;background:#eafaf1;text-decoration:line-through;color:#7f8c8d}
+.checkbox-custom{width:24px;height:24px;border:2px solid #d35400;border-radius:6px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;color:transparent;transition:.2s}
+.checkbox-custom.checked{background:#27ae60;border-color:#27ae60;color:#fff}
+
+@media(max-width:520px){.big{font-size:19px}.hero{font-size:36px}.top h1{font-size:16px}.count-grid{grid-template-columns:repeat(auto-fill,minmax(60px,1fr))}}
+</style>
+</head>
+<body>
+
+<div class="top">
+<h1>🎉 Праздничная корзина</h1>
+<div class="bar"><div class="fill" id="fill"></div><div class="runner" id="runner">🛒</div></div>
+<div class="score" id="score">0 очков</div>
+<div class="awards" id="awards"></div>
+</div>
+
+<div class="screen" id="start">
+<div class="hero">🎉🍰🎈</div>
+<h2 class="center big">Праздник у Lulu и Larry!</h2>
+<p class="legend">Герои готовят вечеринку. Помоги им: посчитай продукты, рассортируй по количеству, напиши слова и собери полный список покупок!</p>
+<div class="center"><button class="btn big" onclick="startGame()">Начать подготовку!</button></div>
+</div>
+
+<div class="screen hide" id="game">
+<div class="hero" id="hero">🛒</div>
+<div class="speech" id="speech"></div>
+<div class="zone" id="zone"></div>
+<div class="center" id="controls"></div>
+</div>
+
+<div class="screen hide" id="end">
+<div class="hero">🎊🥳🎊</div>
+<h2 class="center big">Праздник удался!</h2>
+<p class="legend" id="endtext"></p>
+<div class="center">
+<button class="btn" onclick="speakFinal()">🔊 Поздравить героев</button>
+<button class="btn ghost" onclick="restart()">Ещё одна вечеринка</button>
+</div>
+<div class="finalwords" id="finalwords"></div>
+<p class="center score" id="endscore"></p>
+</div>
+
+<script>
+var steps=[
+{hero:"🛒",text:"Механика 1: Посчитай продукты. Нажимай на карточки и выбирай правильное количество.",type:"count",items:[
+{em:"🍎🍎🍎🍎",q:"How many apples?",opts:["three","four","five"],ans:"four"},
+{em:"🍌🍌",q:"How many bananas?",opts:["two","three","one"],ans:"two"},
+{em:"🥚🥚🥚🥚🥚🥚",q:"How many eggs?",opts:["six","seven","eight"],ans:"six"}
+]},
+{hero:"📦",text:"Механика 2: Единственное или множественное? Перетащи слово в нужную коробку.",type:"sort",items:[
+{t:"an egg",cat:"singular"},{t:"apples",cat:"plural"},{t:"a banana",cat:"singular"},
+{t:"chips",cat:"plural"},{t:"a sandwich",cat:"singular"},{t:"burgers",cat:"plural"}
+]},
+{hero:"✏️",text:"Механика 3: Напиши слово по эмодзи. Впиши английское название продукта.",type:"type",items:[
+{em:"🍕",ans:"pizza"},{em:"🍨",ans:"ice cream"},{em:"🍫",ans:"chocolate"}
+]},
+{hero:"🔤",text:"Механика 4: Собери слово из букв. Нажимай на буквы в правильном порядке.",type:"letters",items:[
+{word:"banana",letters:["b","a","n","a","n","a"]},
+{word:"milk",letters:["m","i","l","k"]},
+{word:"cake",letters:["c","a","k","e"]}
+]},
+{hero:"📝",text:"Механика 5: Список покупок. Отметь галочками всё, что нужно купить для праздника.",type:"cart",items:[
+{name:"bananas",need:true},{name:"orange juice",need:true},{name:"homework book",need:false},
+{name:"ice cream",need:true},{name:"toothbrush",need:false},{name:"candles",need:true},
+{name:"video game",need:false},{name:"chocolate",need:true}
+]}
+];
+
+var idx=0,score=0,combo=0,awards=[],locked=false;
+var countIdx=0,countSelected=null;
+var typeIdx=0;
+var letterIdx=0,letterWord="",letterSelected=[];
+var cartChecked={};
+
+function speak(text){
+if(!window.speechSynthesis){return;}
+window.speechSynthesis.cancel();
+var u=new SpeechSynthesisUtterance(text);
+u.lang="en-GB";u.rate=0.85;
+var v=window.speechSynthesis.getVoices();
+for(var i=0;i<v.length;i++){if(v[i].lang==="en-GB"){u.voice=v[i];break;}}
+window.speechSynthesis.speak(u);
+}
+function speakFinal(){ speak("Happy party! Great shopping!"); }
+function startGame(){
+document.getElementById('start').classList.add('hide');
+document.getElementById('game').classList.remove('hide');
+idx=0;score=0;combo=0;awards=[];
+updateTop(); renderStep();
+}
+function restart(){
+document.getElementById('end').classList.add('hide');
+document.getElementById('game').classList.remove('hide');
+idx=0;score=0;combo=0;awards=[];
+updateTop(); renderStep();
+}
+function updateTop(){
+var pct=Math.round(idx/steps.length*100);
+document.getElementById('fill').style.width=pct+"%";
+document.getElementById('runner').style.left="calc("+pct+"% - 10px)";
+document.getElementById('score').textContent=score+" очков";
+document.getElementById('awards').textContent=awards.join("");
+}
+function confetti(){
+for(var i=0;i<18;i++){
+var c=document.createElement('div');
+c.className="confetti";
+c.style.left=(Math.random()*100)+"%";
+c.style.top="40%";
+c.style.background=["#e67e22","#d35400","#27ae60","#f39c12","#f1c40f"][i%5];
+document.body.appendChild(c);
+(function(el){setTimeout(function(){el.remove();},1500);})(c);
+}
+}
+function good(){
+combo++; var add=10+(combo>=3?5:0); score+=add;
+awards.push("⭐"); if(awards.length>6){awards.shift();}
+updateTop(); confetti();
+document.getElementById('hero').classList.add('bounce');
+setTimeout(function(){document.getElementById('hero').classList.remove('bounce');},650);
+speak("Well done!"); setTimeout(next,900);
+}
+function bad(){
+combo=0;
+document.getElementById('game').classList.add('shake');
+setTimeout(function(){document.getElementById('game').classList.remove('shake');},420);
+speak("Try again!");
+}
+function next(){ idx++; updateTop(); if(idx>=steps.length){finish();}else{renderStep();} }
+function clearScreen(){
+document.getElementById('zone').innerHTML="";
+document.getElementById('controls').innerHTML="";
+}
+
+function renderStep(){
+clearScreen(); locked=false;
+var s=steps[idx];
+document.getElementById('hero').textContent=s.hero;
+document.getElementById('speech').textContent=s.text;
+var zone=document.getElementById('zone');
+if(s.type==="count"){renderCount(s,zone);}
+else if(s.type==="sort"){renderSort(s,zone);}
+else if(s.type==="type"){renderType(s,zone);}
+else if(s.type==="letters"){renderLetters(s,zone);}
+else if(s.type==="cart"){renderCart(s,zone);}
+}
+
+// COUNT MECHANIC
+function renderCount(s,zone){
+countIdx=0;
+function showCountItem(){
+var item=s.items[countIdx];
+var display=document.createElement('div');
+display.style.fontSize="36px";display.style.textAlign="center";display.style.marginBottom="10px";
+display.textContent=item.em;
+zone.appendChild(display);
+var q=document.createElement('p');q.className="big center";q.textContent=item.q;
+zone.appendChild(q);
+var optsDiv=document.createElement('div');optsDiv.style.display="flex";optsDiv.style.flexWrap="wrap";optsDiv.style.gap="8px";optsDiv.style.justifyContent="center";
+item.opts.forEach(function(opt){
+var btn=document.createElement('button');btn.className="option";btn.style.width="auto";btn.style.padding="10px 18px";btn.textContent=opt;
+btn.onclick=function(){
+if(locked)return;
+if(opt===item.ans){btn.classList.add('good');countIdx++;
+if(countIdx>=s.items.length){locked=true;good();}
+else{setTimeout(function(){zone.innerHTML="";showCountItem();},600);}
+}else{btn.classList.add('bad');bad();setTimeout(function(){btn.classList.remove('bad');},600);}
+};
+optsDiv.appendChild(btn);
+});
+zone.appendChild(optsDiv);
+}
+showCountItem();
+}
+
+// SORT MECHANIC
+function renderSort(s,zone){
+var pool=document.createElement('div');pool.style.textAlign="center";pool.style.marginBottom="10px";
+s.items.forEach(function(it,i){
+var d=document.createElement('div');d.className="drag-item";d.textContent=it.t;d.draggable=true;d.dataset.cat=it.cat;d.dataset.i=i;
+d.ondragstart=function(e){e.dataTransfer.setData("text",i);};
+pool.appendChild(d);
+});
+zone.appendChild(pool);
+var area=document.createElement('div');area.className="sort-area";
+var b1=document.createElement('div');b1.className="sort-box";b1.innerHTML="<h3>One ( Singular )</h3>";b1.dataset.cat="singular";
+var b2=document.createElement('div');b2.className="sort-box";b2.innerHTML="<h3>Many ( Plural )</h3>";b2.dataset.cat="plural";
+[b1,b2].forEach(function(b){
+b.ondragover=function(e){e.preventDefault();};
+b.ondrop=function(e){
+e.preventDefault();
+var i=e.dataTransfer.getData("text");
+var item=s.items[i];
+var dragged=pool.querySelector('[data-i="'+i+'"]');
+if(item.cat===b.dataset.cat){
+dragged.classList.add('correct');b.appendChild(dragged);dragged.draggable=false;
+checkSortDone(s,pool);
+}else{
+dragged.classList.add('wrong');setTimeout(function(){dragged.classList.remove('wrong');},500);bad();
+}
+};
+});
+area.appendChild(b1);area.appendChild(b2);zone.appendChild(area);
+}
+function checkSortDone(s,pool){
+if(pool.children.length===0){locked=true;good();}
+}
+
+// TYPE MECHANIC
+function renderType(s,zone){
+typeIdx=0;
+function showType(){
+var item=s.items[typeIdx];
+var p=document.createElement('div');p.style.fontSize="50px";p.style.textAlign="center";p.textContent=item.em;
+zone.appendChild(p);
+var inp=document.createElement('input');inp.className="type-input";inp.placeholder="Type the word...";
+var btn=document.createElement('button');btn.className="btn";btn.textContent="Check";
+btn.onclick=function(){
+if(locked)return;
+if(inp.value.trim().toLowerCase()===item.ans.toLowerCase()){
+inp.style.borderColor="#27ae60";inp.style.background="#eafaf1";
+typeIdx++;
+if(typeIdx>=s.items.length){locked=true;good();}
+else{
+setTimeout(function(){
+inp.value="";inp.style.borderColor="#e67e22";inp.style.background="#fff";
+zone.removeChild(p);zone.removeChild(inp);zone.removeChild(btn);
+showType();
+},600);
+}
+}else{inp.style.borderColor="#c0392b";inp.style.background="#fdedec";bad();setTimeout(function(){inp.style.borderColor="#e67e22";inp.style.background="#fff";},600);}
+};
+zone.appendChild(inp);zone.appendChild(btn);
+}
+showType();
+}
+
+// LETTERS MECHANIC
+function renderLetters(s,zone){
+letterIdx=0;
+function showLetter(){
+var item=s.items[letterIdx];
+letterWord=item.word;
+letterSelected=[];
+var p=document.createElement('p');p.className="big center";p.textContent="Собери слово: "+item.word;
+zone.appendChild(p);
+var slots=document.createElement('div');slots.className="word-slots";slots.id="wordSlots"+letterIdx;
+for(var i=0;i<item.word.length;i++){
+var sl=document.createElement('div');sl.className="word-slot";sl.textContent="_";
+slots.appendChild(sl);
+}
+zone.appendChild(slots);
+var pool=document.createElement('div');pool.className="letter-pool";pool.id="letterPool"+letterIdx;
+var shuffled=item.letters.slice().sort(function(){return Math.random()-0.5;});
+shuffled.forEach(function(l,i){
+var btn=document.createElement('button');btn.className="letter-btn";btn.textContent=l.toUpperCase();btn.dataset.letter=l;btn.dataset.i=i;
+btn.onclick=function(){
+if(locked||this.classList.contains('used'))return;
+if(letterSelected.length>=letterWord.length)return;
+letterSelected.push({letter:l,idx:i});
+this.classList.add('used');
+updateSlots();
+if(letterSelected.length===letterWord.length){
+var built=letterSelected.map(function(x){return x.letter;}).join("");
+if(built===letterWord){locked=true;good();}
+else{bad();setTimeout(function(){
+letterSelected=[];
+pool.querySelectorAll('.letter-btn').forEach(function(b){b.classList.remove('used');});
+updateSlots();
+},800);}
+}
+};
+pool.appendChild(btn);
+});
+zone.appendChild(pool);
+}
+function updateSlots(){
+var slots=document.getElementById('wordSlots'+letterIdx).querySelectorAll('.word-slot');
+for(var i=0;i<slots.length;i++){
+if(letterSelected[i]){slots[i].textContent=letterSelected[i].letter.toUpperCase();}
+else{slots[i].textContent="_";}
+}
+}
+showLetter();
+}
+
+// CART MECHANIC
+function renderCart(s,zone){
+cartChecked={};
+var intro=document.createElement('p');intro.className="legend";intro.textContent="Отметь галочкой ВСЁ, что нужно купить. Не бери лишнее!";
+zone.appendChild(intro);
+var ul=document.createElement('ul');ul.className="cart-list";
+s.items.forEach(function(item,i){
+var li=document.createElement('li');
+var cb=document.createElement('div');cb.className="checkbox-custom";cb.textContent="✓";
+var txt=document.createElement('span');txt.textContent=item.name;
+li.appendChild(cb);li.appendChild(txt);
+cb.onclick=function(){
+if(locked)return;
+if(cartChecked[i]){delete cartChecked[i];cb.classList.remove('checked');li.classList.remove('checked');}
+else{cartChecked[i]=true;cb.classList.add('checked');li.classList.add('checked');}
+};
+ul.appendChild(li);
+});
+zone.appendChild(ul);
+var submitBtn=document.createElement('button');submitBtn.className="btn big";submitBtn.textContent="Проверить корзину";
+submitBtn.onclick=function(){
+if(locked)return;
+var allCorrect=true;
+s.items.forEach(function(item,i){
+var isChecked=!!cartChecked[i];
+if(isChecked!==item.need){allCorrect=false;}
+});
+if(allCorrect){locked=true;good();}
+else{bad();alert("В корзине ошибка! Проверь ещё раз.");}
+};
+zone.appendChild(submitBtn);
+}
+
+function finish(){
+document.getElementById('game').classList.add('hide');
+document.getElementById('end').classList.remove('hide');
+document.getElementById('endtext').textContent="Праздник готов! Ты правильно сосчитал продукты, разобрался с единственным и множественным числом и собрал идеальную корзину.";
+document.getElementById('endscore').textContent="Итог: "+score+" очков "+awards.join(" ");
+var list=[
+{en:"egg",ru:"яйцо"},{en:"apple",ru:"яблоко"},{en:"banana",ru:"банан"},
+{en:"burger",ru:"бургер"},{en:"chips",ru:"картофель фри"},{en:"sandwich",ru:"сэндвич"},
+{en:"pizza",ru:"пицца"},{en:"ice cream",ru:"мороженое"},{en:"chocolate",ru:"шоколад"},
+{en:"candle",ru:"свеча"},{en:"milk",ru:"молоко"},{en:"orange juice",ru:"апельсиновый сок"}
+];
+var box=document.getElementById('finalwords');box.innerHTML="";
+for(var i=0;i<list.length;i++){
+var row=document.createElement('div');row.className="finalrow";
+var b=document.createElement('b');b.textContent=list[i].en+" ";
+var ru=document.createElement('span');ru.textContent="— "+list[i].ru;
+var btn=document.createElement('button');btn.className="mini";btn.textContent="🔊";
+btn.onclick=(function(txt){return function(){speak(txt);};})(list[i].en);
+row.appendChild(b);row.appendChild(ru);row.appendChild(btn);box.appendChild(row);
+}
+}
+</script>
+</body>
+</html>

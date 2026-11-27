@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Продуктовый набор — Spotlight 2 Module 2</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Verdana,sans-serif;background:#fdfbf7;color:#2c3e50;padding:18px;display:flex;flex-direction:column;align-items:center}
+header{text-align:center;margin-bottom:14px}
+h1{font-size:24px;color:#d35400}
+.sub{font-size:14px;color:#7f8c8d;margin-top:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;max-width:1000px;width:100%}
+.card{background:#fff;border:3px solid #fadbd8;border-radius:14px;padding:16px;text-align:center;transition:.2s;box-shadow:0 3px 0 #fcf3cf;position:relative}
+.card.speaking{border-color:#27ae60;background:#eafaf1;transform:scale(1.02)}
+.emoji{font-size:34px;line-height:1}
+.en{font-size:19px;font-weight:700;color:#d35400;margin-top:4px}
+.ipa{font-size:13px;color:#7f8c8d;margin-top:2px}
+.ru{font-size:14px;color:#27ae60;margin-top:3px}
+.btn-play{margin-top:8px;padding:6px 14px;border:none;background:#e67e22;color:#fff;border-radius:20px;font-size:14px;cursor:pointer;font-weight:600}
+.btn-play:hover{background:#ca6f1e}
+footer{text-align:center;font-size:13px;color:#7f8c8d;margin-top:22px}
+@media(max-width:480px){h1{font-size:20px}.grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px}.en{font-size:17px}.emoji{font-size:28px}}
+</style>
+</head>
+<body>
+<header>
+<h1>🛒 Продуктовый набор</h1>
+<p class="sub">Spotlight 2 • Module 2 • Food</p>
+</header>
+<div class="grid" id="grid"></div>
+<footer>Navigate back to lesson when ready!</footer>
+<script>
+var words=[
+{emoji:"🥚",en:"egg",ipa:"/eɡ/",ru:"яйцо"},
+{emoji:"🍎",en:"apple",ipa:"/ˈæpl/",ru:"яблоко"},
+{emoji:"🍌",en:"banana",ipa:"/bəˈnɑːnə/",ru:"банан"},
+{emoji:"🍔",en:"burger",ipa:"/ˈbɜːɡə/",ru:"бургер"},
+{emoji:"🍟",en:"chip",ipa:"/tʃɪp/",ru:"чипс, картофелина фри"},
+{emoji:"🥪",en:"sandwich",ipa:"/ˈsænwɪdʒ/",ru:"сэндвич"},
+{emoji:"🕯️",en:"candle",ipa:"/ˈkændl/",ru:"свеча"},
+{emoji:"🍨",en:"ice cream",ipa:"/aɪs kriːm/",ru:"мороженое"},
+{emoji:"🍫",en:"chocolate",ipa:"/ˈtʃɒklət/",ru:"шоколад"},
+{emoji:"🍕",en:"pizza",ipa:"/ˈpiːtsə/",ru:"пицца"},
+{emoji:"🎉",en:"party",ipa:"/ˈpɑːti/",ru:"вечеринка"},
+{emoji:"🧡",en:"orange juice",ipa:"/ˈɒrɪndʒ dʒuːs/",ru:"апельсиновый сок"},
+{emoji:"🥛",en:"milk",ipa:"/mɪlk/",ru:"молоко"},
+{emoji:"❤️",en:"love",ipa:"/lʌv/",ru:"любить"}
+];
+var grid=document.getElementById('grid');
+function speak(text,card){
+if(window.speechSynthesis){window.speechSynthesis.cancel();}
+var u=new SpeechSynthesisUtterance(text);
+u.lang="en-GB";u.rate=0.8;
+var voices=window.speechSynthesis.getVoices();
+for(var i=0;i<voices.length;i++){if(voices[i].lang==="en-GB"){u.voice=voices[i];break;}}
+u.onstart=function(){card.classList.add('speaking');};
+u.onend=function(){card.classList.remove('speaking');};
+u.onerror=function(){card.classList.remove('speaking');};
+window.speechSynthesis.speak(u);
+}
+function render(){
+grid.innerHTML="";
+words.forEach(function(w){
+var card=document.createElement('div');
+card.className="card";
+var btn=document.createElement('button');
+btn.className="btn-play";
+btn.textContent="🔊 Прослушать";
+btn.onclick=function(){speak(w.en,card);};
+var e=document.createElement('div');e.className="emoji";e.textContent=w.emoji;
+var en=document.createElement('div');en.className="en";en.textContent=w.en;
+var ipa=document.createElement('div');ipa.className="ipa";ipa.textContent=w.ipa;
+var ru=document.createElement('div');ru.className="ru";ru.textContent=w.ru;
+card.appendChild(e);card.appendChild(en);card.appendChild(ipa);card.appendChild(ru);card.appendChild(btn);
+grid.appendChild(card);
+});
+}
+render();
+</script>
+</body>
+</html>

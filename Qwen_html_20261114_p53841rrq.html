@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Animal Superstars — Quest</title>
+<style>
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body { font-family: 'Segoe UI', 'Comic Sans MS', sans-serif; background: linear-gradient(160deg, #d9f0c4 0%, #f7e8c3 100%); margin: 0; padding: 15px; color: #2e3d2f; }
+.quest { max-width: 620px; margin: auto; background: #fff; border-radius: 22px; box-shadow: 0 10px 30px rgba(46,61,47,.18); overflow: hidden; border: 4px solid #7cb342; }
+.top { background: #558b2f; color: #fff; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; font-weight: bold; flex-wrap: wrap; gap: 6px; }
+.medals { font-size: 20px; letter-spacing: 4px; }
+.medal { opacity: .25; filter: grayscale(1); transition: .4s; }
+.medal.on { opacity: 1; filter: none; transform: scale(1.25); }
+.pbar { height: 12px; background: rgba(255,255,255,.35); position: relative; }
+.pfill { height: 100%; width: 0%; background: #ffd54f; transition: width .5s; border-radius: 0 6px 6px 0; }
+.prunner { position: absolute; top: -14px; left: 0; font-size: 22px; transition: left .5s; }
+.screen { padding: 26px 18px 30px; min-height: 340px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.hero { font-size: 74px; margin-bottom: 10px; animation: bob 1.8s infinite; }
+@keyframes bob { 0%,100% { transform: translateY(0) rotate(-3deg);} 50% { transform: translateY(-12px) rotate(3deg);} }
+.speech { background: #f1f8e9; border: 2px dashed #8bc34a; border-radius: 16px; padding: 12px 18px; font-size: 19px; margin-bottom: 20px; max-width: 520px; }
+.btn { background: #ff9800; color: #fff; border: none; padding: 14px 34px; font-size: 21px; border-radius: 40px; cursor: pointer; font-weight: bold; box-shadow: 0 5px 0 #e65100; transition: .15s; }
+.btn:active { transform: translateY(4px); box-shadow: 0 1px 0 #e65100; }
+.opt { background: #fff8e1; border: 2px solid #ffcc80; border-radius: 14px; padding: 14px; font-size: 20px; cursor: pointer; transition: .2s; }
+.opt:hover { background: #ffe0b2; transform: scale(1.04); }
+.chip { display: inline-block; font-size: 22px; padding: 8px 14px; margin: 6px; background: #e8f5e9; border: 2px solid #a5d6a7; border-radius: 30px; cursor: pointer; user-select: none; }
+.chip.sel { border-color: #ff9800; background: #fff3e0; transform: scale(1.1); }
+.chip.done { opacity: .35; pointer-events: none; }
+.box { min-height: 90px; width: 110px; border: 3px dashed #9ccc65; border-radius: 14px; background: #f1f8e9; padding: 8px; font-size: 15px; }
+.box h4 { margin: 4px 0 8px; font-size: 17px; }
+.box .chip { font-size: 26px; padding: 4px 8px; }
+.lawn { border: 3px solid #bcaaa4; background: #efebe9; }
+.mcard { width: 84px; height: 84px; background: #81c784; border-radius: 14px; color: #fff; font-size: 30px; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: .25s; }
+.mcard.open { background: #fff; color: #2e3d2f; border: 2px solid #558b2f; }
+.mcard.gone { visibility: hidden; }
+input.inp { width: 80%; padding: 14px; font-size: 22px; text-align: center; border: 2px solid #a5d6a7; border-radius: 12px; outline: none; }
+.tf { display: flex; gap: 16px; }
+.tf .btn { flex: 1; }
+.wordlist { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 14px; }
+.wordlist span { background: #e8f5e9; border: 1px solid #a5d6a7; border-radius: 20px; padding: 6px 12px; font-size: 16px; cursor: pointer; }
+.hidden { display: none !important; }
+.fx { position: fixed; inset: 0; pointer-events: none; z-index: 99; }
+.cf { position: absolute; top: -12px; width: 10px; height: 14px; animation: fall linear forwards; }
+@keyframes fall { to { transform: translateY(105vh) rotate(720deg); } }
+@media (max-width: 480px) { .hero { font-size: 58px; } .speech { font-size: 17px; } .box { width: 92px; } }
+</style>
+</head>
+<body>
+<div class="quest">
+  <div class="top">
+    <span>🌴 Animal Superstars</span>
+    <span>⭐ <span id="score">0</span></span>
+    <span class="medals"><span class="medal" id="m3">🥉</span><span class="medal" id="m2">🥈</span><span class="medal" id="m1">🥇</span></span>
+  </div>
+  <div class="pbar"><div class="pfill" id="pfill"></div><span class="prunner" id="prunner">🐸</span></div>
+
+  <div class="screen" id="start">
+    <div class="hero">🦁</div>
+    <div class="speech">Зверята перепутали все способности! Помоги им вернуться в свои домики. Осторожно: тут есть ловушки — некоторые звери не подходят ни в один домик!</div>
+    <button class="btn" onclick="start()">Let's go!</button>
+  </div>
+
+  <div class="screen hidden" id="game">
+    <div class="hero" id="hero">🐟</div>
+    <div class="speech" id="desc"></div>
+    <div id="zone" style="width:100%"></div>
+  </div>
+
+  <div class="screen hidden" id="fin">
+    <div class="hero">🏆</div>
+    <h2 id="finTitle">You did it!</h2>
+    <p>Итог: <b id="finScore">0</b> очков. <span id="finMedal"></span></p>
+    <p>Теперь ты знаешь, кто что умеет. Нажимай на слова и повторяй вслух!</p>
+    <div class="wordlist" id="wordlist"></div>
+    <button class="btn" style="margin-top:18px" onclick="location.reload()">Play again</button>
+  </div>
+</div>
+<div class="fx" id="fx"></div>
+
+<script>
+let score = 0, step = 0;
+const steps = [
+ { type:'quiz', hero:'🐟', questions:[
+   {q:'What can a fish do?', opts:['fly','swim','jump'], a:'swim'},
+   {q:'What can a chimp do?', opts:['dance','run','swim'], a:'dance'}]},
+ { type:'sort', hero:'🧺',
+   desc:'Расставь зверей по домикам. Кому не подходит НИ ОДИН домик — оставь на лужайке!',
+   items:[{id:'fish',e:'🐟'},{id:'frog',e:'🐸'},{id:'bird',e:'🐦'},{id:'horse',e:'🐴'},{id:'chimp',e:'🐵'}],
+   boxes:[{id:'swim',label:'🏊 swim',ok:['fish']},{id:'jump',label:'🤸 jump',ok:['frog']},{id:'sing',label:'🎤 sing',ok:['bird']}],
+   trap:['horse','chimp']},
+ { type:'memory', hero:'🧠', pairs:[['fish','🐟'],['frog','🐸'],['bird','🐦'],['chimp','🐵']] },
+ { type:'letters', hero:'🔤', scrambled:'c n e a d', answer:'dance' },
+ { type:'tf', hero:'🕵️', statements:[['A frog can jump.',true],['A fish can run.',false],['A horse can sing.',false]] },
+ { type:'seq', hero:'🔢', words:['like','I','can','a','swim','fish'], target:['I','can','swim','like','a','fish'] }
+];
+
+function start(){ document.getElementById('start').classList.add('hidden'); document.getElementById('game').classList.remove('hidden'); load(0); }
+function load(i){
+  step=i; const s=steps[i];
+  document.getElementById('hero').textContent=s.hero;
+  document.getElementById('desc').textContent = s.desc || (s.questions? s.questions[0].q : '');
+  const z=document.getElementById('zone'); z.innerHTML='';
+  ({quiz:rQuiz,sort:rSort,memory:rMem,letters:rLetters,tf:rTf,seq:rSeq})[s.type](z,s);
+  const pct=(i/steps.length)*100;
+  document.getElementById('pfill').style.width=pct+'%';
+  document.getElementById('prunner').style.left='calc('+pct+'% - 10px)';
+}
+function next(){ if(step+1<steps.length) load(step+1); else finish(); }
+function add(p){ score+=p; document.getElementById('score').textContent=score; updMedals(); }
+function updMedals(){ document.getElementById('m3').classList.toggle('on',score>=30); document.getElementById('m2').classList.toggle('on',score>=45); document.getElementById('m1').classList.toggle('on',score>=60); }
+
+function rQuiz(z,s){
+  let qi=0, first=true;
+  const grid=document.createElement('div'); grid.className='options-grid'; grid.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:12px;';
+  function showQ(){ const q=s.questions[qi]; document.getElementById('desc').textContent=q.q; grid.innerHTML='';
+    q.opts.forEach(o=>{ const b=document.createElement('div'); b.className='opt'; b.textContent=o;
+      b.onclick=()=>{ if(o===q.a){ good(); if(first)add(10); first=true; qi++; if(qi<s.questions.length){first=false; showQ();} else setTimeout(next,700);} else { bad(); first=false; } };
+      grid.appendChild(b); }); }
+  showQ(); z.appendChild(grid);
+}
+
+function rSort(z,s){
+  const placed={};
+  const wrap=document.createElement('div'); wrap.style.width='100%';
+  const lawn=document.createElement('div'); lawn.className='box lawn'; lawn.style.cssText='width:100%;min-height:60px;';
+  s.items.forEach(it=>{ const c=document.createElement('span'); c.className='chip'; c.textContent=it.e; c.dataset.id=it.id;
+    c.onclick=()=>{ document.querySelectorAll('.chip.sel').forEach(x=>x.classList.remove('sel')); c.classList.toggle('sel'); };
+    lawn.appendChild(c); });
+  const boxes=document.createElement('div'); boxes.style.cssText='display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px;';
+  s.boxes.forEach(bx=>{ const b=document.createElement('div'); b.className='box'; b.innerHTML='<h4>'+bx.label+'</h4>';
+    b.onclick=()=>{ const sel=document.querySelector('.chip.sel'); if(sel){ b.appendChild(sel); sel.classList.remove('sel'); placed[sel.dataset.id]=bx.id; } };
+    boxes.appendChild(b); });
+  const back=document.createElement('div'); back.textContent='↩️ Вернуть на лужайку'; back.style.cssText='margin-top:10px;cursor:pointer;color:#795548;font-size:14px;';
+  back.onclick=()=>{ const sel=document.querySelector('.chip.sel'); if(sel){ delete placed[sel.dataset.id]; lawn.appendChild(sel); sel.classList.remove('sel'); } };
+  const btn=document.createElement('button'); btn.className='btn'; btn.style.marginTop='14px'; btn.textContent='Done';
+  btn.onclick=()=>{ const ok = placed.fish==='swim' && placed.frog==='jump' && placed.bird==='sing' && !placed.horse && !placed.chimp;
+    if(ok){ good(); add(10); setTimeout(next,700);} else bad(); };
+  wrap.append(lawn,boxes,back,btn); z.appendChild(wrap);
+}
+
+function rMem(z,s){
+  const cards=[]; s.pairs.forEach(p=>{ cards.push({v:p[0],m:p[1]}); cards.push({v:p[1],m:p[0]}); });
+  cards.sort(()=>Math.random()-.5);
+  const grid=document.createElement('div'); grid.style.cssText='display:flex;flex-wrap:wrap;gap:8px;justify-content:center;';
+  let open=[];
+  cards.forEach(c=>{ const el=document.createElement('div'); el.className='mcard'; el.textContent='?';
+    el.onclick=()=>{ if(open.length===2||el.classList.contains('open')||el.classList.contains('gone'))return;
+      el.classList.add('open'); el.textContent=c.v; open.push({el,c});
+      if(open.length===2){ setTimeout(()=>{ const[a,b]=open;
+        if(a.c.m===b.c.v){ a.el.classList.add('gone'); b.el.classList.add('gone'); good();
+          if(grid.querySelectorAll('.gone').length===cards.length){ add(10); setTimeout(next,700);} }
+        else { a.el.textContent='?'; b.el.textContent='?'; a.el.classList.remove('open'); b.el.classList.remove('open'); bad(); }
+        open=[]; },650); } };
+    grid.appendChild(el); });
+  z.appendChild(grid);
+}
+
+function rLetters(z,s){
+  document.getElementById('desc').textContent='Собери слово из букв: '+s.scrambled;
+  const inp=document.createElement('input'); inp.className='inp'; inp.placeholder='...';
+  const btn=document.createElement('button'); btn.className='btn'; btn.style.marginTop='14px'; btn.textContent='Check';
+  btn.onclick=()=>{ if(inp.value.trim().toLowerCase()===s.answer){ good(); add(10); setTimeout(next,700);} else { bad(); inp.select(); } };
+  z.append(inp,document.createElement('div'),btn);
+}
+
+function rTf(z,s){
+  let i=0, first=true;
+  const box=document.createElement('div'); box.style.width='100%';
+  function show(){ document.getElementById('desc').textContent='"'+s.statements[i][0]+'" — правда или ложь?';
+    box.innerHTML=''; const tf=document.createElement('div'); tf.className='tf';
+    [['TRUE ✅',true],['FALSE ❌',false]].forEach(([lab,val])=>{ const b=document.createElement('button'); b.className='btn'; b.textContent=lab;
+      b.onclick=()=>{ if(val===s.statements[i][1]){ good(); if(first)add(10); i++; first=true; if(i<s.statements.length){first=false; show();} else setTimeout(next,700);} else { bad(); first=false; } };
+      tf.appendChild(b); }); box.appendChild(tf); }
+  show(); z.appendChild(box);
+}
+
+function rSeq(z,s){
+  const pool=[...s.words].sort(()=>Math.random()-.5);
+  const built=[];
+  const p=document.createElement('div'); p.style.cssText='min-height:50px;background:#f1f8e9;border:2px dashed #8bc34a;border-radius:12px;padding:8px;margin-bottom:12px;font-size:22px;';
+  const chips=document.createElement('div');
+  pool.forEach(w=>{ const c=document.createElement('span'); c.className='chip'; c.textContent=w;
+    c.onclick=()=>{ if(c.classList.contains('done'))return; c.classList.add('done'); built.push(w); c.remove(); const b=document.createElement('span'); b.textContent=w+' '; b.style.cursor='pointer'; b.title='убрать';
+      b.onclick=()=>{ built.splice(built.indexOf(w),1); b.remove(); const r=document.createElement('span'); r.className='chip'; r.textContent=w; r.onclick=c.onclick; chips.appendChild(r); };
+      p.appendChild(b); };
+    chips.appendChild(c); });
+  const btn=document.createElement('button'); btn.className='btn'; btn.style.marginTop='12px'; btn.textContent='Done';
+  btn.onclick=()=>{ if(JSON.stringify(built)===JSON.stringify(s.target)){ good(); add(10); setTimeout(next,700);} else bad(); };
+  z.append(p,chips,btn);
+}
+
+function finish(){
+  document.getElementById('game').classList.add('hidden');
+  document.getElementById('fin').classList.remove('hidden');
+  document.getElementById('finScore').textContent=score;
+  document.getElementById('finMedal').textContent = score>=60?'🥇 Золотая медаль!':score>=45?'🥈 Серебро — отлично!':score>=30?'🥉 Бронза — хорошо!':'Попробуй ещё разок!';
+  const wl=document.getElementById('wordlist');
+  ['fish','frog','bird','chimp','horse','swim','jump','sing','run','dance'].forEach(w=>{
+    const s=document.createElement('span'); s.textContent=w; s.onclick=()=>speak(w); wl.appendChild(s); });
+  confetti();
+}
+
+function speak(t){ if('speechSynthesis' in window){ const u=new SpeechSynthesisUtterance(t); u.lang='en-GB'; u.rate=.9; speechSynthesis.speak(u);} }
+function good(){ beep(600,900); document.body.animate([{filter:'brightness(1)'},{filter:'brightness(1.12)'},{filter:'brightness(1)'}],{duration:300}); }
+function bad(){ beep(200,120); document.getElementById('game').animate([{transform:'translateX(0)'},{transform:'translateX(-8px)'},{transform:'translateX(8px)'},{transform:'translateX(0)'}],{duration:250}); }
+function beep(f1,f2){ try{ const c=new (window.AudioContext||window.webkitAudioContext)(); const o=c.createOscillator(),g=c.createGain(); o.connect(g); g.connect(c.destination); o.frequency.setValueAtTime(f1,c.currentTime); o.frequency.linearRampToValueAtTime(f2,c.currentTime+.18); g.gain.setValueAtTime(.08,c.currentTime); g.gain.linearRampToValueAtTime(.001,c.currentTime+.25); o.start(); o.stop(c.currentTime+.25);}catch(e){} }
+function confetti(){ const fx=document.getElementById('fx'); const cols=['#ff9800','#4caf50','#ffd54f','#e91e63','#00bcd4'];
+  for(let i=0;i<80;i++){ const p=document.createElement('div'); p.className='cf'; p.style.left=Math.random()*100+'%'; p.style.background=cols[i%5]; p.style.animationDuration=(Math.random()*2+2)+'s'; fx.appendChild(p); setTimeout(()=>p.remove(),4000);} }
+</script>
+</body>
+</html>

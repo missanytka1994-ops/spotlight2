@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Animal Quest</title>
+<style>
+body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: linear-gradient(135deg, #fdfcfb 0%, #e2d1c3 100%); margin: 0; padding: 20px; color: #333; }
+.quest-container { max-width: 600px; margin: auto; background: white; border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); overflow: hidden; position: relative; }
+.top-bar { background: #4caf50; color: white; padding: 15px; display: flex; justify-content: space-between; align-items: center; font-weight: bold; }
+.progress-wrapper { width: 100%; height: 10px; background: rgba(255,255,255,0.3); border-radius: 5px; margin-top: 5px; }
+.progress-fill { height: 100%; background: #ffeb3b; width: 0%; transition: width 0.5s ease; border-radius: 5px; }
+.game-area { padding: 30px; min-height: 300px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.hero { font-size: 80px; margin-bottom: 20px; animation: bounce 2s infinite; }
+@keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-20px); } }
+.question-text { font-size: 24px; margin-bottom: 25px; line-height: 1.4; }
+.options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; width: 100%; }
+.option-btn { background: #f0f0f0; border: 2px solid #ddd; border-radius: 15px; padding: 15px; font-size: 18px; cursor: pointer; transition: all 0.2s; }
+.option-btn:hover { background: #e8f5e9; border-color: #4caf50; transform: scale(1.02); }
+.input-field { width: 80%; padding: 15px; font-size: 20px; border: 2px solid #ccc; border-radius: 10px; outline: none; text-align: center; }
+.start-screen, .end-screen { text-align: center; padding: 40px; }
+.big-btn { background: #ff9800; color: white; border: none; padding: 15px 40px; font-size: 24px; border-radius: 50px; cursor: pointer; box-shadow: 0 5px 15px rgba(255, 152, 0, 0.4); transition: transform 0.2s; }
+.big-btn:active { transform: scale(0.95); }
+.feedback-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1000; }
+.confetti-piece { position: absolute; width: 10px; height: 10px; background: #f00; top: -10px; animation: fall linear forwards; }
+@keyframes fall { to { transform: translateY(100vh) rotate(720deg); } }
+.hidden { display: none !important; }
+.score-badge { background: gold; color: brown; padding: 5px 10px; border-radius: 10px; font-weight: bold; }
+.memory-pair { display: inline-block; margin: 5px; padding: 10px; border: 2px dashed #aaa; border-radius: 10px; cursor: pointer; user-select: none; }
+.memory-pair.selected { border-color: #4caf50; background: #e8f5e9; }
+.memory-pair.matched { visibility: hidden; } /* Or keep visible but greyed out depending on design choice, hiding is cleaner for kids */
+.sort-boxes { display: flex; gap: 20px; justify-content: center; margin-top: 20px; }
+.sort-bin { width: 100px; height: 100px; border: 3px dashed #bbb; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 40px; background: #fafafa; }
+.draggable-item { font-size: 40px; cursor: grab; margin: 5px; touch-action: none; }
+.sequence-list { list-style: none; padding: 0; width: 100%; max-width: 300px; }
+.sequence-item { background: #fff; border: 1px solid #ddd; margin: 5px 0; padding: 10px; border-radius: 8px; cursor: move; display: flex; justify-content: space-between; }
+.arrow-btn { background: #eee; border: none; padding: 5px 10px; cursor: pointer; border-radius: 5px; }
+.checklist-item { display: flex; align-items: center; gap: 10px; margin: 10px 0; font-size: 20px; cursor: pointer; }
+.checkbox-custom { width: 25px; height: 25px; border: 2px solid #333; border-radius: 5px; display: inline-flex; align-items: center; justify-content: center; }
+.checked .checkbox-custom::after { content: '✓'; color: green; font-weight: bold; }
+.tf-buttons { display: flex; gap: 20px; }
+.tf-btn { flex: 1; padding: 15px; font-size: 20px; border: none; border-radius: 10px; cursor: pointer; color: white; font-weight: bold; }
+.btn-true { background: #4caf50; }
+.btn-false { background: #f44336; }
+</style>
+</head>
+<body>
+
+<div class="quest-container">
+    <div class="top-bar">
+        <span>Level: <span id="level-display">Start</span></span>
+        <span>Score: <span id="score-display" class="score-badge">0</span></span>
+    </div>
+    <div class="progress-wrapper"><div class="progress-fill" id="progress"></div></div>
+
+    <!-- Start Screen -->
+    <div id="start-screen" class="game-area start-screen">
+        <div class="hero">🦁</div>
+        <h2>Welcome to the Animal Kingdom!</h2>
+        <p>Help the animals find their talents!<br>Complete 6 challenges to become an Expert.</p>
+        <button class="big-btn" onclick="startQuest()">Let's Go!</button>
+    </div>
+
+    <!-- Game Area -->
+    <div id="game-area" class="game-area hidden">
+        <div class="hero" id="current-hero">🐵</div>
+        <div class="question-text" id="task-description"></div>
+        <div id="interactive-zone"></div>
+    </div>
+
+    <!-- End Screen -->
+    <div id="end-screen" class="game-area end-screen hidden">
+        <div class="hero">🏆</div>
+        <h2>You did it!</h2>
+        <p>Total Score: <span id="final-score">0</span></p>
+        <p>Now you know how to talk about animals!</p>
+        <button class="big-btn" onclick="location.reload()">Play Again</button>
+    </div>
+</div>
+
+<div class="feedback-overlay" id="fx-layer"></div>
+
+<script>
+let score = 0;
+let currentStepIndex = 0;
+
+const steps = [
+    {
+        type: 'quiz',
+        hero: '🐟',
+        desc: 'What can a fish do?',
+        options: ['Fly', 'Swim', 'Jump'],
+        correct: 'Swim'
+    },
+    {
+        type: 'sort',
+        hero: '🧺',
+        desc: 'Put the actions into the right boxes!',
+        items: [{id:'run', label:'🏃'}, {id:'sing', label:'🎤'}],
+        bins: [{id:'legs', label:'Legs', accepts:['run']}, {id:'mouth', label:'Mouth', accepts:['sing']}],
+        validate: (state) => state.run === 'legs' && state.sing === 'mouth'
+    },
+    {
+        type: 'memory',
+        hero: '🧠',
+        desc: 'Find pairs: Word & Emoji',
+        cards: [
+            {val:'frog', match:'🐸'}, {val:'🐸', match:'frog'},
+            {val:'bird', match:'🐦'}, {val:'🐦', match:'bird'},
+            {val:'horse', match:'🐴'}, {val:'🐴', match:'horse'}
+        ]
+    },
+    {
+        type: 'letters',
+        hero: '🔤',
+        desc: 'Unscramble the word:',
+        scrambled: 'nmisw',
+        answer: 'swim'
+    },
+    {
+        type: 'cart',
+        hero: '🛒',
+        desc: 'Tick only ANIMALS:',
+        items: [
+            {label: 'Cat', val: true},
+            {label: 'Table', val: false},
+            {label: 'Dog', val: true},
+            {label: 'Car', val: false}
+        ],
+        validate: (selections) => selections.Cat && selections.Dog && !selections.Table && !selections.Car
+    },
+    {
+        type: 'seq',
+        hero: '🔢',
+        desc: 'Order the sentence:',
+        words: ['like', 'I', 'can', 'a', 'jump', 'frog'],
+        target: ['I', 'can', 'jump', 'like', 'a', 'frog']
+    }
+];
+
+function updateProgress() {
+    const pct = ((currentStepIndex) / steps.length) * 100;
+    document.getElementById('progress').style.width = `${pct}%`;
+    document.getElementById('level-display').innerText = currentStepIndex + 1 + '/' + steps.length;
+}
+
+function startQuest() {
+    document.getElementById('start-screen').classList.add('hidden');
+    document.getElementById('game-area').classList.remove('hidden');
+    loadStep(0);
+}
+
+function loadStep(index) {
+    currentStepIndex = index;
+    updateProgress();
+    const step = steps[index];
+    document.getElementById('current-hero').innerText = step.hero;
+    document.getElementById('task-description').innerHTML = step.desc;
+    
+    const zone = document.getElementById('interactive-zone');
+    zone.innerHTML = '';
+
+    switch(step.type) {
+        case 'quiz': renderQuiz(zone, step); break;
+        case 'sort': renderSort(zone, step); break;
+        case 'memory': renderMemory(zone, step); break;
+        case 'letters': renderLetters(zone, step); break;
+        case 'cart': renderCart(zone, step); break;
+        case 'seq': renderSeq(zone, step); break;
+    }
+}
+
+// --- Renderers ---
+
+function renderQuiz(container, data) {
+    const div = document.createElement('div');
+    div.className = 'options-grid';
+    data.options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.innerText = opt;
+        btn.onclick = () => checkAnswer(opt === data.correct, container);
+        div.appendChild(btn);
+    });
+    container.appendChild(div);
+}
+
+function renderSort(container, data) {
+    const wrapper = document.createElement('div');
+    wrapper.style.display = 'flex';
+    wrapper.style.flexDirection = 'column';
+    wrapper.style.gap = '20px';
+    
+    // Items pool
+    const pool = document.createElement('div');
+    pool.id = 'pool';
+    data.items.forEach(item => {
+        const el = document.createElement('div');
+        el.className = 'draggable-item';
+        el.draggable = true;
+        el.dataset.id = item.id;
+        el.innerText = item.label;
+        el.addEventListener('dragstart', dragStart);
+        pool.appendChild(el);
+    });
+    
+    // Bins
+    const binsDiv = document.createElement('div');
+    binsDiv.className = 'sort-boxes';
+    data.bins.forEach(bin => {
+        const b = document.createElement('div');
+        b.className = 'sort-bin';
+        b.dataset.accepts = JSON.stringify(bin.accepts);
+        b.title = bin.label;
+        b.innerHTML = `<span>${bin.label}<br><small>(Drop here)</small></span>`;
+        b.addEventListener('dragover', allowDrop);
+        b.addEventListener('drop', (e) => handleDrop(e, b, data.validate));
+        binsDiv.appendChild(b);
+    });
+
+    wrapper.appendChild(pool);
+    wrapper.appendChild(binsDiv);
+    container.appendChild(wrapper);
+}
+
+let draggedItem = null;
+function dragStart(ev) { draggedItem = ev.target; setTimeout(() => ev.target.style.visibility='hidden', 0); }
+function allowDrop(ev) { ev.preventDefault(); }
+function handleDrop(ev, binEl, validatorFn) {
+    ev.preventDefault();
+    if(draggedItem) {
+        // Check logic immediately or just place? Let's place then validate button appears? 
+        // For simplicity in this mini-game: Drop checks validity instantly.
+        const itemId = draggedItem.dataset.id;
+        const accepted = JSON.parse(binEl.dataset.accepts);
+        
+        if(accepted.includes(itemId)) {
+            binEl.innerHTML += draggedItem.outerHTML;
+            draggedItem.remove();
+            goodFeedback();
+            // Auto advance after short delay if pool empty
+            if(document.getElementById('pool').children.length === 0) {
+                setTimeout(nextStep, 1000);
+            }
+        } else {
+            badFeedback();
+            draggedItem.style.visibility = 'visible';
+        }
+    }
+}
+
+function renderMemory(container, data) {
+    const grid = document.createElement('div');
+    grid.style.cssText = 'display:flex; flex-wrap:wrap; justify-content:center; gap:10px;';
+    
+    let flipped = [];
+    let matchedCount = 0;
+    
+    // Shuffle
+    const shuffled = [...data.cards].sort(() => Math.random() - 0.5);
+    
+    shuffled.forEach((cardObj, idx) => {
+        const card = document.createElement('div');
+        card.className = 'memory-pair';
+        card.dataset.val = cardObj.val;
+        card.dataset.match = cardObj.match;
+        card.innerText = '?';
+        card.onclick = function() {
+            if(flipped.length >= 2 || card.classList.contains('matched')) return;
+            
+            card.innerText = cardObj.val.startsWith('/') ? '' : cardObj.val; // Handle emojis/text
+            
+            // Show value briefly
+            card.innerText = isNaN(parseInt(cardObj.val)) ? cardObj.val : parseInt(cardObj.val);
+            
+            flipped.push(this);
+            
+            if(flipped.length === 2) {
+                setTimeout(checkMatch, 600);
+            }
+        };
+        grid.appendChild(card);
+    });
+    
+    function checkMatch() {
+        const [c1, c2] = flipped;
+        if(c1.dataset.val === c2.dataset.match) {
+            c1.classList.add('matched');
+            c2.classList.add('matched');
+            c1.style.visibility = 'hidden';
+            c2.style.visibility = 'hidden';
+            matchedCount++;
+            goodFeedback();
+            if(matchedCount * 2 === data.cards.length) setTimeout(nextStep, 1000);
+        } else {
+            c1.innerText = '?';
+            c2.innerText = '?';
+            badFeedback();
+        }
+        flipped = [];
+    }
+    
+    container.appendChild(grid);
+}
+
+function renderLetters(container, data) {
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.className = 'input-field';
+    input.placeholder = 'Type here...';
+    
+    const hint = document.createElement('p');
+    hint.innerText = `Scrambled: ${data.scrambled.toUpperCase().split('').join('-')}`;
+    hint.style.color = '#666';
+    
+    const submit = document.createElement('button');
+    submit.className = 'big-btn';
+    submit.style.marginTop = '15px';
+    submit.innerText = 'Check';
+    submit.onclick = () => {
+        if(input.value.toLowerCase().trim() === data.answer) {
+            goodFeedback(true);
+            setTimeout(nextStep, 1000);
+        } else {
+            badFeedback();
+            input.select();
+        }
+    };
+    
+    container.appendChild(hint);
+    container.appendChild(input);
+    container.appendChild(submit);
+}
+
+function renderCart(container, data) {
+    const list = document.createElement('ul');
+    list.style.listStyle = 'none';
+    list.style.padding = '0';
+    
+    data.items.forEach(item => {
+        const li = document.createElement('li');
+        li.className = 'checklist-item';
+        li.innerHTML = `<div class="checkbox-custom"></div> <span>${item.label}</span>`;
+        li.onclick = () => {
+            li.classList.toggle('checked');
+        };
+        list.appendChild(li);
+    });
+    
+    const submit = document.createElement('button');
+    submit.className = 'big-btn';
+    submit.style.marginTop = '20px';
+    submit.innerText = 'Done';
+    submit.onclick = () => {
+        const checkedStates = {};
+        Array.from(list.children).forEach((li, i) => {
+            checkedStates[data.items[i].label] = li.classList.contains('checked');
+        });
+        
+        if(data.validate(checkedStates)) {
+            goodFeedback(true);
+            setTimeout(nextStep, 1000);
+        } else {
+            badFeedback();
+        }
+    };
+    
+    container.appendChild(list);
+    container.appendChild(submit);
+}
+
+function renderSeq(container, data) {
+    const ul = document.createElement('ul');
+    ul.className = 'sequence-list';
+    
+    // Randomize initial order slightly differently than target
+    let tempWords = [...data.words].sort(() => Math.random() - 0.5);
+    
+    tempWords.forEach(word => {
+        const li = document.createElement('li');
+        li.className = 'sequence-item';
+        li.draggable = true;
+        li.dataset.word = word;
+        li.innerHTML = `<span>${word}</span> <button class="arrow-btn down">↓</button>`;
+        
+        // Simple swap mechanism via click arrows for mobile friendliness without complex DnD lib
+        li.querySelector('.down').onclick = () => {
+            const next = li.nextElementSibling;
+            if(next) {
+                ul.insertBefore(li, next.nextSibling);
+            }
+        };
+        
+        ul.appendChild(li);
+    });
+    
+    const submit = document.createElement('button');
+    submit.className = 'big-btn';
+    submit.style.marginTop = '20px';
+    submit.innerText = 'Submit Order';
+    submit.onclick = () => {
+        const result = Array.from(ul.children).map(li => li.dataset.word);
+        if(JSON.stringify(result) === JSON.stringify(data.target)) {
+            goodFeedback(true);
+            setTimeout(nextStep, 1000);
+        } else {
+            badFeedback();
+        }
+    };
+    
+    container.appendChild(ul);
+    container.appendChild(submit);
+}
+
+
+// --- Logic Helpers ---
+
+function checkAnswer(isCorrect, container) {
+    if(isCorrect) {
+        goodFeedback(true);
+        addPoints(10);
+        setTimeout(nextStep, 800);
+    } else {
+        badFeedback();
+        // Shake effect
+        container.animate([
+            { transform: 'translateX(0)' },
+            { transform: 'translateX(-10px)' },
+            { transform: 'translateX(10px)' },
+            { transform: 'translateX(0)' }
+        ], { duration: 300 });
+    }
+}
+
+function nextStep() {
+    if(currentStepIndex + 1 < steps.length) {
+        loadStep(currentStepIndex + 1);
+    } else {
+        finishGame();
+    }
+}
+
+function finishGame() {
+    document.getElementById('game-area').classList.add('hidden');
+    document.getElementById('end-screen').classList.remove('hidden');
+    document.getElementById('final-score').innerText = score;
+    createConfetti();
+}
+
+function addPoints(pts) {
+    score += pts;
+    document.getElementById('score-display').innerText = score;
+}
+
+function goodFeedback(big=false) {
+    playSound('good');
+    if(big) createConfetti(false); // Small burst
+    else flashGreen();
+}
+
+function badFeedback() {
+    playSound('bad');
+    flashRed();
+}
+
+function flashGreen() {
+    const body = document.body;
+    body.style.backgroundColor = '#dcedc8';
+    setTimeout(() => body.style.transition = 'background-color 0.5s', 0);
+    setTimeout(() => body.style.backgroundColor = '', 500);
+}
+
+function flashRed() {
+    const body = document.body;
+    body.style.backgroundColor = '#ffcdd2';
+    setTimeout(() => body.style.transition = 'background-color 0.5s', 0);
+    setTimeout(() => body.style.backgroundColor = '', 500);
+}
+
+function createConfetti(fullScreen=true) {
+    const layer = document.getElementById('fx-layer');
+    const colors = ['#FFD700', '#FF6347', '#00CED1', '#DA70D6'];
+    const count = fullScreen ? 100 : 20;
+    
+    for(let i=0; i<count; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece';
+        piece.style.left = Math.random() * 100 + '%';
+        piece.style.background = colors[Math.floor(Math.random()*colors.length)];
+        piece.style.animationDuration = (Math.random() * 2 + 2) + 's';
+        piece.style.transform = `rotate(${Math.random()*360}deg)`;
+        layer.appendChild(piece);
+        
+        setTimeout(() => piece.remove(), 4000);
+    }
+}
+
+// Audio synthesis stubs (replace with real files if needed later)
+function playSound(type) {
+    try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        
+        if(type === 'good') {
+            osc.frequency.setValueAtTime(500, ctx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(1000, ctx.currentTime + 0.1);
+            gain.gain.setValueAtTime(0.1, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.3);
+            osc.start();
+            osc.stop(ctx.currentTime + 0.3);
+        } else {
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(150, ctx.currentTime);
+            osc.frequency.linearRampToValueAtTime(100, ctx.currentTime + 0.2);
+            gain.gain.setValueAtTime(0.1, ctx.currentTime);
+            gain.gain.linearRampToValueAtTime(0.01, ctx.currentTime + 0.2);
+            osc.start();
+            osc.stop(ctx.currentTime + 0.2);
+        }
+    } catch(e) {}
+}
+
+</script>
+</body>
+</html>

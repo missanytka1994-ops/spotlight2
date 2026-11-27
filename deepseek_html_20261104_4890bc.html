@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Чертежная мастерская — квест Fun at School</title>
+<meta name="description" content="Квест по уроку Fun at School: помоги Ларри и Лулу собрать телефон — matchboxes, paper clips, toothpick, string.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Courier New',Courier,monospace;background-color:#e3edf7;background-image:linear-gradient(#c9d8e8 1px,transparent 1px),linear-gradient(90deg,#c9d8e8 1px,transparent 1px);background-size:20px 20px;color:#1a2a3a;min-height:100vh;padding:12px;overflow-x:hidden}
+.top{max-width:800px;margin:0 auto 10px;background:#f4f8fc;border:3px solid #6a9ac0;border-radius:4px;padding:10px 14px;display:flex;flex-wrap:wrap;align-items:center;gap:10px;box-shadow:4px 4px 0 #9ab8d0}
+.top h1{font-size:18px;color:#1f4e79;flex:1 1 160px;text-transform:uppercase;letter-spacing:1px}
+.bar{flex:2 1 200px;height:16px;background:#dce6f0;border:2px solid #6a9ac0;border-radius:2px;overflow:hidden;position:relative}
+.fill{height:100%;width:0;background:#1f4e79;transition:width .4s}
+.runner{position:absolute;top:-6px;left:0;font-size:20px;transition:left .4s}
+.score{font-weight:700;color:#1f4e79;font-size:15px;white-space:nowrap}
+.awards{font-size:18px;letter-spacing:2px}
+.screen{max-width:800px;margin:0 auto;background:#f4f8fc;border:3px solid #6a9ac0;border-radius:4px;padding:18px;box-shadow:4px 4px 0 #9ab8d0}
+.hide{display:none}
+.hero{font-size:44px;text-align:center;line-height:1.1}
+.hero.bounce{animation:bounce .6s}
+@keyframes bounce{0%,100%{transform:translateY(0)}40%{transform:translateY(-14px)}70%{transform:translateY(-6px)}}
+.speech{background:#dce6f0;border:2px dashed #1f4e79;border-radius:4px;padding:12px 14px;font-size:16px;line-height:1.45;margin:10px 0;color:#1a2a3a}
+.zone{background:#fff;border:2px solid #6a9ac0;border-radius:4px;padding:14px;margin:12px 0;min-height:150px;position:relative;overflow:hidden}
+.btn{border:2px solid #1f4e79;border-radius:4px;background:#1f4e79;color:#fff;font-size:16px;font-weight:700;padding:10px 20px;cursor:pointer;box-shadow:2px 2px 0 #6a9ac0;margin:4px;font-family:inherit}
+.btn:active{transform:translate(2px,2px);box-shadow:0 0 0 #6a9ac0}
+.btn.ghost{background:#f4f8fc;color:#1f4e79;border:2px solid #1f4e79;box-shadow:2px 2px 0 #9ab8d0}
+.center{text-align:center}
+.big{font-size:22px;font-weight:700}
+.legend{font-size:16px;line-height:1.5;margin:10px 0;text-align:center}
+.option{display:block;width:100%;text-align:left;background:#f4f8fc;border:2px solid #9ab8d0;border-radius:4px;padding:12px 14px;font-size:17px;margin:8px 0;cursor:pointer;transition:.15s;font-family:inherit}
+.option:hover{border-color:#1f4e79;background:#dce6f0}
+.option.good{border-color:#2e8b57;background:#eafaf1;border-width:3px}
+.option.bad{border-color:#c0392b;background:#fdecea;border-width:3px}
+.shake{animation:shake .4s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.falling-item{position:absolute;font-size:40px;cursor:pointer;user-select:none;transition:top .1s linear}
+.confetti{position:fixed;width:9px;height:9px;border-radius:0;animation:fall 1.4s linear forwards;z-index:99}
+@keyframes fall{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:0;transform:translateY(320px) rotate(540deg)}}
+.finalwords{text-align:left;max-width:540px;margin:10px auto}
+.finalrow{display:flex;align-items:center;gap:8px;background:#fff;border:2px solid #9ab8d0;border-radius:4px;padding:7px 10px;margin:6px 0;font-size:15px}
+.finalrow b{color:#1f4e79}
+.mini{width:30px;height:30px;border-radius:4px;border:2px solid #1f4e79;background:#1f4e79;color:#fff;cursor:pointer;font-size:13px;margin-left:auto}
+.grid-cell{display:inline-flex;align-items:center;justify-content:center;width:50px;height:50px;background:#fff;border:1px solid #9ab8d0;margin:2px;font-size:20px;font-weight:700;cursor:pointer;color:#1a2a3a}
+.grid-cell:hover{background:#dce6f0}
+.grid-cell.found{background:#2e8b57;color:#fff;border-color:#1f4e79}
+@media(max-width:520px){.big{font-size:19px}.hero{font-size:36px}.top h1{font-size:14px}.grid-cell{width:40px;height:40px;font-size:18px}}
+</style>
+</head>
+<body>
+
+<div class="top">
+<h1>📐 Чертежная мастерская</h1>
+<div class="bar"><div class="fill" id="fill"></div><div class="runner" id="runner">👦</div></div>
+<div class="score" id="score">0 очков</div>
+<div class="awards" id="awards"></div>
+</div>
+
+<div class="screen" id="start">
+<div class="hero">👦👧🐒</div>
+<h2 class="center big">Собираем телефон по чертежам</h2>
+<p class="legend">Ларри и Лулу нашли чертежи телефона. Но все детали перепутались! Помоги им разобраться: лови падающие детали, исправляй ошибки и проходи лабиринт.</p>
+<div class="center"><button class="btn big" onclick="startGame()">Начать сборку!</button></div>
+</div>
+
+<div class="screen hide" id="game">
+<div class="hero" id="hero">👦</div>
+<div class="speech" id="speech"></div>
+<div class="zone" id="zone"></div>
+<div class="center" id="controls"></div>
+</div>
+
+<div class="screen hide" id="end">
+<div class="hero">🎉👧🎉</div>
+<h2 class="center big">Сборка завершена!</h2>
+<p class="legend" id="endtext"></p>
+<div class="center">
+<button class="btn" onclick="speakFinal()">🔊 Послушать итог</button>
+<button class="btn ghost" onclick="restart()">Пройти ещё раз</button>
+</div>
+<div class="finalwords" id="finalwords"></div>
+<p class="center score" id="endscore"></p>
+</div>
+
+<script>
+var steps=[
+{hero:"👦",text:"Детали падают! Лови только спичечные коробки (matchbox). Нажимай на них!",type:"catch",target:"matchbox",emoji:"📦",items:["📦","📎","🧵","📦","🪥","📦"]},
+{hero:"👧",text:"Найди скрепку (paper clip) в сетке букв. Нажми на правильное слово.",type:"wordsearch",grid:["P","A","P","E","R","C","L","I","P","S","T","R","I","N","G"],target:"PAPERCLIP",words:["paper clip","string","matchbox"]},
+{hero:"🐒",text:"Чаклз сломал чертеж! В предложении пропущено слово. Выбери правильное: This is my ___.",type:"fix",text:"This is my ___.",options:["bedroom","kitchen","bathroom"],answer:"bedroom"},
+{hero:"👩‍🏫",text:"Няня Шайн просит провести линию от детали к ее названию. Нажми на правильную пару.",type:"pair",pairs:[{e:"📦",w:"matchbox"},{e:"📎",w:"paper clip"},{e:"🧵",w:"string"}]},
+{hero:"👦",text:"Лабиринт! Проведи Ларри к телефону. Нажимай на стрелки.",type:"maze"},
+{hero:"👧",text:"Лулу перепутала комнаты. Выбери правильный ответ: Where's Mummy? Она на кухне.",type:"choice",options:["She's in the kitchen.","He's in the kitchen.","She's in the bedroom."],answer:"She's in the kitchen."},
+{hero:"🐒",text:"Чаклз рассыпал буквы. Собери слово из букв по порядку.",type:"word",word:"string",hint:"Длинная веревочка"},
+{hero:"👩‍🏫",text:"Прочитай предложение и найди ошибку: This is my bedroom. A red bed. A blue chair.",type:"fix",text:"This is my bedroom. A red ___.",options:["bed","table","chair"],answer:"bed"}
+];
+
+var idx=0,score=0,combo=0,awards=[],locked=false;
+
+function speak(text){
+if(!window.speechSynthesis){return;}
+window.speechSynthesis.cancel();
+var u=new SpeechSynthesisUtterance(text);
+u.lang="en-GB";u.rate=0.85;
+var v=window.speechSynthesis.getVoices();
+for(var i=0;i<v.length;i++){if(v[i].lang==="en-GB"){u.voice=v[i];break;}}
+window.speechSynthesis.speak(u);
+}
+function speakFinal(){ speak("Well done! The telephone is ready!"); }
+function startGame(){
+document.getElementById('start').classList.add('hide');
+document.getElementById('game').classList.remove('hide');
+idx=0;score=0;combo=0;awards=[];
+updateTop(); renderStep();
+}
+function restart(){
+document.getElementById('end').classList.add('hide');
+document.getElementById('game').classList.remove('hide');
+idx=0;score=0;combo=0;awards=[];
+updateTop(); renderStep();
+}
+function updateTop(){
+var pct=Math.round(idx/steps.length*100);
+document.getElementById('fill').style.width=pct+"%";
+document.getElementById('runner').style.left="calc("+pct+"% - 10px)";
+document.getElementById('score').textContent=score+" очков";
+document.getElementById('awards').textContent=awards.join("");
+}
+function confetti(){
+for(var i=0;i<18;i++){
+var c=document.createElement('div');
+c.className="confetti";
+c.style.left=(Math.random()*100)+"%";
+c.style.top="40%";
+c.style.background=["#1f4e79","#6a9ac0","#2e8b57","#e8a56b"][i%4];
+document.body.appendChild(c);
+(function(el){setTimeout(function(){el.remove();},1500);})(c);
+}
+}
+function good(el){
+combo++; var add=10+(combo>=3?5:0); score+=add;
+awards.push("⭐"); if(awards.length>6){awards.shift();}
+updateTop(); confetti();
+document.getElementById('hero').classList.add('bounce');
+setTimeout(function(){document.getElementById('hero').classList.remove('bounce');},650);
+speak("Well done!"); setTimeout(next,900);
+}
+function bad(el){
+combo=0;
+document.getElementById('game').classList.add('shake');
+setTimeout(function(){document.getElementById('game').classList.remove('shake');},420);
+speak("Try again!");
+}
+function next(){ idx++; updateTop(); if(idx>=steps.length){finish();}else{renderStep();} }
+function clearScreen(){
+document.getElementById('zone').innerHTML="";
+document.getElementById('controls').innerHTML="";
+}
+function renderStep(){
+clearScreen(); locked=false;
+var s=steps[idx];
+document.getElementById('hero').textContent=s.hero;
+document.getElementById('speech').textContent=s.text;
+var zone=document.getElementById('zone');
+if(s.type==="catch"){renderCatch(s,zone);}
+else if(s.type==="wordsearch"){renderWordsearch(s,zone);}
+else if(s.type==="fix"){renderFix(s,zone);}
+else if(s.type==="pair"){renderPair(s,zone);}
+else if(s.type==="maze"){renderMaze(s,zone);}
+else if(s.type==="choice"){renderChoice(s,zone);}
+else if(s.type==="word"){renderWord(s,zone);}
+}
+
+function renderCatch(s,zone){
+var items=[]; var count=0;
+zone.style.height="300px";
+var myInterval=setInterval(function(){
+if(locked || count>=15){clearInterval(myInterval);return;}
+var el=document.createElement('div');
+el.className="falling-item";
+var emoji=s.items[Math.floor(Math.random()*s.items.length)];
+el.textContent=emoji;
+el.style.left=(Math.random()*80+10)+"%";
+el.style.top="0px";
+el.onclick=function(){
+if(locked){return;}
+if(emoji===s.emoji){el.remove();count++;if(count>=3){locked=true;clearInterval(myInterval);good(el);}}
+else{el.remove();bad(el);}
+};
+zone.appendChild(el);
+var top=0;
+var anim=setInterval(function(){
+top+=5; el.style.top=top+"px";
+if(top>280){el.remove();clearInterval(anim);}
+},50);
+},600);
+}
+
+function renderWordsearch(s,zone){
+var target=s.target;
+var grid=document.createElement('div');
+grid.style.display="flex";grid.style.flexWrap="wrap";grid.style.justifyContent="center";
+for(var i=0;i<s.grid.length;i++){
+(function(letter){
+var cell=document.createElement('div');
+cell.className="grid-cell";cell.textContent=letter;
+cell.onclick=function(){
+if(locked){return;}
+if(letter===target.charAt(0)){ // Простая логика: если нажали на первую букву
+cell.classList.add('found');
+// В реальной игре здесь была бы проверка всего слова
+var p=document.createElement('p');p.className="center";p.textContent="Ты нашел начало слова!";
+zone.appendChild(p);locked=true;good(cell);
+}else{
+cell.classList.add('found');cell.style.background="#fdecea";
+setTimeout(function(){cell.classList.remove('found');cell.style.background="";},500);
+}
+};
+grid.appendChild(cell);
+})(s.grid[i]);
+}
+zone.appendChild(grid);
+var p=document.createElement('p');p.className="center";p.style.marginTop="10px";p.style.fontSize="14px";p.textContent="Найди первую букву слова: "+target;
+zone.appendChild(p);
+}
+
+function renderFix(s,zone){
+var p=document.createElement('p');p.className="big center";p.textContent=s.text;
+zone.appendChild(p);
+for(var i=0;i<s.options.length;i++){
+(function(opt){
+var btn=document.createElement('button');
+btn.className="option";btn.textContent=opt;
+btn.onclick=function(){
+if(locked){return;}
+locked=true;
+if(opt===s.answer){btn.classList.add('good');good(btn);}
+else{btn.classList.add('bad');bad(btn);locked=false;}
+};
+zone.appendChild(btn);
+})(s.options[i]);
+}
+}
+
+function renderPair(s,zone){
+for(var i=0;i<s.pairs.length;i++){
+(function(pair){
+var row=document.createElement('div');
+row.className="center";
+var btn=document.createElement('button');
+btn.className="btn";
+btn.textContent=pair.e;
+btn.onclick=function(){
+if(locked){return;}
+locked=true;
+if(pair.w==="matchbox" || pair.w==="paper clip" || pair.w==="string"){
+speak(pair.w);good(btn);
+}
+};
+row.appendChild(btn);
+zone.appendChild(row);
+})(s.pairs[i]);
+}
+}
+
+function renderMaze(s,zone){
+zone.innerHTML="<div style='text-align:center;font-size:40px;'>🐒 🚪 🚪 🚪 📞</div>";
+var p=document.createElement('p');p.className="center";p.textContent="Помоги Чаклзу добраться до телефона. Нажимай на дверь, чтобы пройти.";
+zone.appendChild(p);
+var btn=document.createElement('button');btn.className="btn";btn.textContent="Идти!";
+btn.onclick=function(){ if(locked){return;} locked=true; speak("Go!"); good(btn); };
+zone.appendChild(btn);
+}
+
+function renderChoice(s,zone){
+for(var i=0;i<s.options.length;i++){
+(function(opt){
+var btn=document.createElement('button');
+btn.className="option";btn.textContent=opt;
+btn.onclick=function(){
+if(locked){return;}
+locked=true;
+if(opt===s.answer){btn.classList.add('good');good(btn);}
+else{btn.classList.add('bad');bad(btn);locked=false;}
+};
+zone.appendChild(btn);
+})(s.options[i]);
+}
+}
+
+function renderWord(s,zone){
+var letters=s.word.split("");
+var slots=document.createElement('div');slots.className="dragrow";slots.id="slots";
+for(var i=0;i<letters.length;i++){
+var sl=document.createElement('div');sl.className="slot";sl.style.minWidth="60px";sl.style.height="60px";sl.style.border="2px dashed #1f4e79";sl.style.display="inline-block";sl.style.margin="5px";slots.appendChild(sl);
+}
+var pool=document.createElement('div');pool.className="dragrow";pool.id="pool";
+var shuffled=letters.slice().reverse();
+for(var j=0;j<shuffled.length;j++){
+var ch=document.createElement('div');ch.className="chip";ch.style.display="inline-block";ch.style.padding="10px";ch.style.margin="5px";ch.style.border="2px solid #1f4e79";ch.style.cursor="pointer";ch.textContent=shuffled[j];
+ch.setAttribute('draggable','true');
+ch.ondragstart=function(e){e.dataTransfer.setData("text",this.textContent);};
+pool.appendChild(ch);
+}
+zone.appendChild(slots);zone.appendChild(pool);
+var hint=document.createElement('p');hint.className="center";hint.style.fontSize="14px";hint.textContent="Подсказка: "+s.hint;zone.appendChild(hint);
+slots.ondragover=function(e){e.preventDefault();};
+slots.ondrop=function(e){
+e.preventDefault();
+if(locked){return;}
+var txt=e.dataTransfer.getData("text");
+var t=e.target;
+if(t.className!=="slot" && t.style.border===""){return;}
+if(t.textContent!==""){return;}
+t.textContent=txt;t.style.border="2px solid #1f4e79";
+var chips=document.getElementById('pool').querySelectorAll('.chip');
+for(var k=0;k<chips.length;k++){if(chips[k].textContent===txt){chips[k].parentNode.removeChild(chips[k]);break;}}
+checkWord();
+};
+function checkWord(){
+var sl=document.getElementById('slots').querySelectorAll('.slot');
+var built="";
+for(var m=0;m<sl.length;m++){built+=sl[m].textContent;}
+if(built.length===s.word.length){
+if(built===s.word){locked=true;speak(s.word);good(slots);}else{bad(slots);}
+}
+}
+}
+
+function finish(){
+document.getElementById('game').classList.add('hide');
+document.getElementById('end').classList.remove('hide');
+document.getElementById('endtext').textContent="Ты прошел все испытания, собрал детали и собрал телефон по чертежам. Теперь можно звонить!";
+document.getElementById('endscore').textContent="Итог: "+score+" очков "+awards.join(" ");
+var list=[
+{en:"matchboxes",ru:"спичечные коробки"},
+{en:"paper clips",ru:"скрепки"},
+{en:"toothpick",ru:"зубочистка"},
+{en:"string",ru:"веревка"},
+{en:"box telephone",ru:"коробочный телефон"}
+];
+var box=document.getElementById('finalwords');box.innerHTML="";
+for(var i=0;i<list.length;i++){
+var row=document.createElement('div');row.className="finalrow";
+var b=document.createElement('b');b.textContent=list[i].en+" ";
+var ru=document.createElement('span');ru.textContent="— "+list[i].ru;
+var btn=document.createElement('button');btn.className="mini";btn.textContent="🔊";
+btn.onclick=(function(txt){return function(){speak(txt);};})(list[i].en);
+row.appendChild(b);row.appendChild(ru);row.appendChild(btn);box.appendChild(row);
+}
+}
+</script>
+</body>
+</html>
